@@ -20,7 +20,7 @@ import { pointsText, treeAccessLabel } from '../tree/treeLook'
 import { HomeBar } from './HomeBar'
 import type { Board } from './HomeBar'
 import { HomeHeroSpot } from './HomeHero'
-import { HOME, heroSpots, homeHeroes, litKnots, TREE_KNOTS } from './homeLook'
+import { HOME, HOME_ENTRY, heroEntryRanks, heroSpots, homeHeroes, litKnots, TREE_KNOTS } from './homeLook'
 import { HomeTree } from './HomeTree'
 import { Logo } from './Logo'
 import styles from './TitleScreen.module.css'
@@ -78,11 +78,12 @@ export function TitleScreen({
   const ground = useRef<HTMLDivElement>(null)
   const heroes = useMemo(() => homeHeroes(saves), [saves])
   const spots = heroSpots(heroes.length)
+  const ranks = heroEntryRanks(spots)
   const [chosen, setChosen] = useState<HeroId | null>(null)
   const gone = chosen !== null
   const slow = tokenS('--t-slow', 480)
-  /** Arrivée : l'arbre, puis les héros un à un, sortent de la brume. */
-  const beat = slow * 0.22
+  /** Sortie de la brume (HOME_ENTRY) : flou de départ, nul en animations réduites. */
+  const haze = slow > 0 ? `blur(${HOME_ENTRY.blur}px)` : 'blur(0px)'
 
   // Arrivée au clavier : le premier héros en cours de partie, sinon le premier.
   useEffect(() => {
@@ -111,33 +112,51 @@ export function TitleScreen({
         className={styles.top}
         initial={logoIn ? { opacity: 0, y: 18 } : false}
         animate={gone ? { opacity: 0, y: -18 } : { opacity: 1, y: 0 }}
-        transition={{ duration: slow, ease: EASE }}
+        transition={{ duration: gone ? slow : slow * 2, ease: EASE }}
       >
         <h1 className={styles.mast}>
           <Logo className={styles.logo} />
         </h1>
         {wins > 0 ? (
-          <div className={styles.wins}>
+          <motion.div
+            className={styles.wins}
+            initial={logoIn ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: slow * 1.4, delay: slow * HOME_ENTRY.hero.delay, ease: EASE }}
+          >
             <Tooltip content="Parties gagnées" focusable>
               <span className={styles.winsInner} aria-label={`${wins} partie${wins > 1 ? 's' : ''} gagnée${wins > 1 ? 's' : ''}`}>
                 <Icon name="xp" className={styles.star} />
                 {wins}
               </span>
             </Tooltip>
-          </div>
+          </motion.div>
         ) : null}
       </motion.div>
 
       {gone ? null : <HomeBar onBoard={onBoard} settings={settings} onSettings={onSettings} systemReduced={systemReduced} />}
 
-      <div className={styles.groundMist} aria-hidden="true" />
+      <motion.div
+        className={styles.groundMist}
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: slow * HOME_ENTRY.ground.dur, delay: slow * HOME_ENTRY.ground.delay, ease: 'easeOut' }}
+      />
       <div ref={ground} className={styles.ground} role="group" aria-label="Héros">
         <motion.div
           className={cx(styles.treeSpot, gone && styles.gone)}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: slow * 1.8, ease: EASE }}
+          initial={{ opacity: 0, y: HOME_ENTRY.rise, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: slow * HOME_ENTRY.tree.dur, delay: slow * HOME_ENTRY.tree.delay, ease: EASE }}
         >
+          {/* Le flou se dissipe sur un calque intérieur : l'emplacement garde son filtre pour le recul au survol. */}
+          <motion.div
+            className={styles.treeHaze}
+            initial={{ filter: haze }}
+            animate={{ filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            transition={{ duration: slow * HOME_ENTRY.tree.dur * 0.8, delay: slow * HOME_ENTRY.tree.delay, ease: 'easeOut' }}
+          >
           {onTree ? (
             <button
               type="button"
@@ -164,13 +183,14 @@ export function TitleScreen({
           ) : (
             <HomeTree lit={0} className={styles.tree} />
           )}
+          </motion.div>
         </motion.div>
         {heroes.map((hero, i) => (
           <HomeHeroSpot
             key={hero.id}
             hero={hero}
             x={spots[i]}
-            delay={beat * (i + 2)}
+            delay={slow * (HOME_ENTRY.hero.delay + ranks[i] * HOME_ENTRY.hero.step)}
             chosen={chosen === hero.id}
             gone={gone}
             onPlay={() => play(hero.id, hero.progress !== null)}

@@ -1,31 +1,28 @@
-// Écran titre, avant l'accueil : la citadelle au loin sous la cendre (décor vivant, MenuShell), le logo en grand et
-// « Continuer ». Arrivée : on sort de la brume épaisse en marchant pendant que le décor s'avance, le logo émerge du
-// flou, un éclair le salue, puis le bouton paraît. Sortie : on avance dans le décor, la brume s'épaissit, le logo monte
-// se poser à sa place sur l'accueil (splashLook.ts), qui se lève autour de lui, sur son propre décor.
+// Écran titre, avant l'accueil, sur le même décor que lui (la route, MenuShell) : le logo en grand et « Continuer ».
+// Arrivée : on sort de la brume épaisse en marchant pendant que le décor s'avance, le logo émerge du flou, un éclair le
+// salue, puis le bouton paraît. Sortie : le décor reste ; le bouton s'efface, on fait quelques pas dans le voile de
+// brume et le logo monte se poser à sa place sur l'accueil (splashLook.ts), qui sort de la brume autour de lui.
 import { motion } from 'motion/react'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { playSfx } from '../../audio/sfx'
 import { Button } from '../../components/Button'
 import { parseDuration } from '../../fx/tokens'
-import { mistDuration, mistIn, mistVeil, mistWalk, MIST_MS } from '../../mist/mistState'
+import { mistDuration, mistIn, mistVeil, mistWalk } from '../../mist/mistState'
 import { useStageSize } from '../../stage'
-import { tokenS } from '../shared/motion'
-import { exitSwitchMs } from '../shared/useEncounterExit'
+import { isReducedMotion, tokenS } from '../shared/motion'
 import { Logo } from './Logo'
 import { readSplashTokens, SPLASH, splashFit, splashMs } from './splashLook'
 import styles from './SplashScreen.module.css'
 
 export interface SplashScreenProps {
-  /** Départ en cours (MenuShell) : le logo monte, le bouton s'efface. */
-  leaving: boolean
   speed: number
   reduced: boolean
-  /** Continuer vers l'accueil : l'appelant mène le départ. */
+  /** Le logo s'est posé à sa place sur l'accueil : l'appelant affiche l'accueil. */
   onContinue: () => void
 }
 
 const EASE = [0.2, 0.8, 0.2, 1] as const
-/** Montée du logo : douce au départ et à l'arrivée, sur le temps du départ (exitSwitchMs). */
+/** Montée du logo : douce au départ et à l'arrivée. */
 const FLIGHT_EASE = [0.65, 0, 0.35, 1] as const
 
 function rootMs(name: string, fallback: number): number {
@@ -33,11 +30,13 @@ function rootMs(name: string, fallback: number): number {
   return parseDuration(getComputedStyle(document.documentElement).getPropertyValue(name)) ?? fallback
 }
 
-export function SplashScreen({ leaving, speed, reduced, onContinue }: SplashScreenProps) {
+export function SplashScreen({ speed, reduced, onContinue }: SplashScreenProps) {
   const size = useStageSize()
   const fit = useMemo(() => splashFit(size.width, size.height, readSplashTokens()), [size.width, size.height])
   const tempo = useRef({ speed, reduced })
+  const [leaving, setLeaving] = useState(false)
   const gone = useRef(false)
+  const timer = useRef(0)
   const s = (ms: number) => splashMs(ms, speed) / 1000
 
   // Arrivée : la brume est épaisse d'un coup, puis se fait voile pendant que le décor s'avance ; on y marche.
@@ -49,18 +48,21 @@ export function SplashScreen({ leaving, speed, reduced, onContinue }: SplashScre
     mistWalk(ms)
   }, [])
 
-  // Départ : on marche dans la brume jusqu'à l'accueil, le temps que son voile se pose.
-  useEffect(() => {
-    if (!leaving) return
-    const { speed: k, reduced: still } = tempo.current
-    mistWalk(exitSwitchMs(k) + mistDuration(rootMs('--mist-veil-in', MIST_MS.veil), k, still))
-  }, [leaving])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const go = () => {
     if (gone.current) return
     gone.current = true
     playSfx('click')
-    onContinue()
+    const flight = isReducedMotion() ? 0 : splashMs(SPLASH.flightMs, speed)
+    if (flight <= 0) {
+      onContinue()
+      return
+    }
+    setLeaving(true)
+    // Quelques pas vers les héros, dans le voile : le temps de la montée du logo et de leur arrivée.
+    mistWalk(flight * 2)
+    timer.current = window.setTimeout(onContinue, flight)
   }
 
   // Entrée ou Espace, n'importe où (le bouton, lui, répond déjà au clavier quand il a le focus).
@@ -80,7 +82,6 @@ export function SplashScreen({ leaving, speed, reduced, onContinue }: SplashScre
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const flight = exitSwitchMs(speed) / 1000
   const med = tokenS('--t-med', 240)
   const slow = tokenS('--t-slow', 480)
 
@@ -101,7 +102,7 @@ export function SplashScreen({ leaving, speed, reduced, onContinue }: SplashScre
         }
         transition={
           leaving
-            ? { duration: flight, ease: FLIGHT_EASE }
+            ? { duration: s(SPLASH.flightMs), ease: FLIGHT_EASE }
             : { duration: s(SPLASH.logoMs), delay: s(SPLASH.logoDelay), ease: EASE }
         }
       >

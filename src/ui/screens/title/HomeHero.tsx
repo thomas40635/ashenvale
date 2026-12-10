@@ -12,7 +12,7 @@ import { cx } from '../../components/util'
 import type { CssVars } from '../../components/util'
 import { Icon } from '../../icons/Icon'
 import { tokenS } from '../shared/motion'
-import { HOME, heroActionText, heroLabel } from './homeLook'
+import { HOME, HOME_ENTRY, heroActionText, heroLabel } from './homeLook'
 import type { HomeHero } from './homeLook'
 import { useHold } from './useHold'
 import styles from './HomeHero.module.css'
@@ -53,6 +53,7 @@ export function HomeHeroSpot({ hero, x, delay, chosen, gone, onPlay, onReset }: 
   const spot = useRef<HTMLDivElement>(null)
   const p = hero.progress
   const slow = tokenS('--t-slow', 480)
+  const entry = slow * HOME_ENTRY.hero.dur
   const vars: CssVars = { '--x': `${x}px`, '--back-y': `${HOME.backY}px`, '--back-s': HOME.backScale }
   return (
     <motion.div
@@ -61,11 +62,17 @@ export function HomeHeroSpot({ hero, x, delay, chosen, gone, onPlay, onReset }: 
       style={vars}
       data-hero={hero.id}
       data-alive={p ? true : undefined}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: HOME_ENTRY.rise }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: slow * 1.6, delay, ease: EASE }}
+      transition={{ duration: entry, delay, ease: EASE }}
     >
-      <div className={styles.body}>
+      {/* Sortie de la brume : le flou se dissipe sur le corps (l'emplacement garde son filtre pour le recul au survol). */}
+      <motion.div
+        className={styles.body}
+        initial={{ filter: slow > 0 ? `blur(${HOME_ENTRY.blur}px)` : 'blur(0px)' }}
+        animate={{ filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+        transition={{ duration: entry * 0.8, delay, ease: 'easeOut' }}
+      >
         <AnimatePresence>
           {p ? (
             <motion.div
@@ -73,8 +80,8 @@ export function HomeHeroSpot({ hero, x, delay, chosen, gone, onPlay, onReset }: 
               className={styles.status}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: slow, ease: EASE }}
+              exit={{ opacity: 0, y: -6, transition: { duration: slow, ease: EASE } }}
+              transition={{ duration: slow * 1.4, delay: delay + slow * HOME_ENTRY.status, ease: EASE }}
             >
               <div className={styles.statusHead}>
                 <span className={styles.act}>Acte {p.act}</span>
@@ -102,7 +109,7 @@ export function HomeHeroSpot({ hero, x, delay, chosen, gone, onPlay, onReset }: 
             <span className={styles.title}>{hero.title}</span>
           </span>
         </button>
-      </div>
+      </motion.div>
     </motion.div>
   )
 }

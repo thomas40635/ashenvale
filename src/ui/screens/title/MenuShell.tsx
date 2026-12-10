@@ -4,7 +4,7 @@
 // rencontre (useEncounterExit) : on avance dans le décor, la brume s'épaissit, l'écran s'efface, puis la partie
 // commence ; la carte d'acte se lève devant la brume, ou le lieu se dévoile.
 import { AnimatePresence, motion } from 'motion/react'
-import { useContext, useRef } from 'react'
+import { useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PlaceBackdrop } from '../../backdrop/PlaceBackdrop'
@@ -40,15 +40,18 @@ export function MenuShell({ screen, opening, speed, reduced, paused = false, chi
   useThunder(backdrop, glow, !reduced && !leaving && !paused, opening)
   const med = tokenS('--t-med', 240)
   const slow = tokenS('--t-slow', 480)
+  // Le premier écran arrive sans fondu de la couche, mais ce qu'il contient joue sa propre arrivée. Pas d'initial={false}
+  // sur AnimatePresence : motion le transmet à tout ce qui monte ensuite dans la couche, qui n'animerait plus son entrée.
+  const [firstScreen] = useState(screen)
   const content = (
     <>
       {/* Lueur d'un éclair sur la brume : sous l'écran du menu, devant la brume. */}
       <div ref={glow} className={styles.glow} aria-hidden="true" />
-      <AnimatePresence initial={false}>
+      <AnimatePresence>
         <motion.div
           key={screen}
           className={styles.layer}
-          initial={{ opacity: 0, y: 12 }}
+          initial={screen === firstScreen ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: leaving ? 0 : 1, y: 0 }}
           exit={{ opacity: 0, y: -8, pointerEvents: 'none' }}
           transition={{ duration: leaving ? slow : med, ease: [0.2, 0.8, 0.2, 1] }}

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import '../../../game/data'
 import { getContent } from '../../../game/content'
 import { newRun } from '../../../game/run'
-import { HOME, heroActionText, heroLabel, heroSpots, homeHeroes, litKnots, progressText } from './homeLook'
+import { HOME, HOME_ENTRY, heroActionText, heroEntryRanks, heroLabel, heroSpots, homeHeroes, litKnots, progressText } from './homeLook'
 
 let count = 0
 beforeAll(() => {
@@ -45,5 +45,14 @@ describe('accueil : héros et partie', () => {
     expect(litKnots(3, 9)).toBe(3)
     expect(litKnots(40, 9)).toBe(9)
     expect(litKnots(-2, 9)).toBe(0)
+  })
+})
+
+describe('arrivée de l’accueil', () => {
+  it('les héros sortent de la brume du centre vers les bords, deux par deux', () => {
+    expect(heroEntryRanks(heroSpots(4))).toEqual([1, 0, 0, 1])
+    expect(heroEntryRanks(heroSpots(5))).toEqual([1, 0, 0, 1, 2])
+    expect(HOME_ENTRY.tree.delay).toBeLessThan(HOME_ENTRY.hero.delay)
+    expect(HOME_ENTRY.bar.delay).toBeGreaterThan(HOME_ENTRY.hero.delay + HOME_ENTRY.hero.step)
   })
 })

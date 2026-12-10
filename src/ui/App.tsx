@@ -21,7 +21,7 @@ import { tokenS } from './screens/shared/motion'
 import { ScreenGuard } from './screens/shared/ScreenGuard'
 import { MenuShell } from './screens/title/MenuShell'
 import { SplashScreen } from './screens/title/SplashScreen'
-import { SPLASH, SPLASH_DECOR, splashMs } from './screens/title/splashLook'
+import { SPLASH, splashMs } from './screens/title/splashLook'
 import { TitleScreen } from './screens/title/TitleScreen'
 import { TreeScreen } from './screens/tree/TreeScreen'
 // Extension explicite : « ./Stage » se confondrait avec stage.ts sur un disque insensible à la casse.
@@ -104,45 +104,40 @@ function GameApp() {
               la table, ni le focus ni les lecteurs d'écran ne passent dessous). */}
           <div className={styles.under} inert={game.treeOpen || undefined} data-hidden={game.treeOpen || undefined}>
             <OverMistContext.Provider value={overMist}>
-            {/* Menu : l'écran titre sur la citadelle, puis l'accueil sur la route ; chaque décor s'efface quand on le
-                quitte (l'accueil, quand la partie commence). */}
+            {/* Menu : l'écran titre puis l'accueil, sur le même décor (la route), qui reste de l'un à l'autre ; il
+                s'efface quand la partie commence. Les deux écrans partagent la même couche : l'accueil remplace l'écran
+                titre d'un coup, son logo exactement là où celui du titre vient de se poser. */}
             <AnimatePresence initial={false}>
-              {run ? null : splash ? (
+              {run ? null : (
                 <MenuShell
-                  key="splash"
-                  screen="splash"
-                  decor={SPLASH_DECOR}
-                  hold
-                  opening={{ delay: splashMs(SPLASH.boltAt, settings.speed), power: SPLASH.boltPower }}
+                  key="menu"
+                  screen="title"
+                  opening={splash ? { delay: splashMs(SPLASH.boltAt, settings.speed), power: SPLASH.boltPower } : undefined}
                   speed={settings.speed}
                   reduced={reduced}
+                  paused={game.treeOpen}
                 >
-                  {(leave, leaving) => (
-                    <SplashScreen
-                      leaving={leaving}
-                      speed={settings.speed}
-                      reduced={reduced}
-                      onContinue={() =>
-                        leave(() => {
+                  {(leave) =>
+                    splash ? (
+                      <SplashScreen
+                        speed={settings.speed}
+                        reduced={reduced}
+                        onContinue={() => {
                           setLogoHandoff(true)
                           setSplash(false)
-                        })
-                      }
-                    />
-                  )}
-                </MenuShell>
-              ) : (
-                <MenuShell key="menu" screen="title" speed={settings.speed} reduced={reduced} paused={game.treeOpen}>
-                  {(leave) =>
-                    menuScreen(
-                      game,
-                      systemReduced,
-                      (go) =>
-                        leave(() => {
-                          setLogoHandoff(false)
-                          go()
-                        }),
-                      !logoHandoff,
+                        }}
+                      />
+                    ) : (
+                      menuScreen(
+                        game,
+                        systemReduced,
+                        (go) =>
+                          leave(() => {
+                            setLogoHandoff(false)
+                            go()
+                          }),
+                        !logoHandoff,
+                      )
                     )
                   }
                 </MenuShell>

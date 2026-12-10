@@ -92,6 +92,12 @@
   opacity: 0 !important;
 }
 
+/* Calque du flou d'arrivée (TitleScreen.tsx) : sans geste, le bouton dessous garde les siens */
+.treeHaze {
+  width: 100%;
+  pointer-events: none;
+}
+
 /* Le bouton ne prend le pointeur que sur l'arbre lui-même (couronne et tronc) et sur son nom */
 .treeButton {
   display: flex;

@@ -9,6 +9,7 @@ import { useEscape } from '../../overlays/escape'
 import { BarButton } from '../../overlays/TopBar'
 import type { Settings } from '../../settings'
 import { tokenS } from '../shared/motion'
+import { HOME_ENTRY } from './homeLook'
 import { SettingsFace } from './SettingsFace'
 import styles from './HomeBar.module.css'
 
@@ -55,7 +56,18 @@ export function HomeBar({ onBoard, settings, onSettings, systemReduced = false }
 
   return (
     <>
-      <nav className={styles.bar} aria-label="Planches et paramètres">
+      {/* Arrivée : après l'arbre et les héros, sans bruit (HOME_ENTRY). */}
+      <motion.nav
+        className={styles.bar}
+        aria-label="Planches et paramètres"
+        initial={{ opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: tokenS('--t-slow', 480) * HOME_ENTRY.bar.dur,
+          delay: tokenS('--t-slow', 480) * HOME_ENTRY.bar.delay,
+          ease: [0.2, 0.8, 0.2, 1],
+        }}
+      >
         {BOARDS.map((b) => (
           <BarButton
             key={b.id}
@@ -84,7 +96,7 @@ export function HomeBar({ onBoard, settings, onSettings, systemReduced = false }
             <Icon name="reglages" />
           </BarButton>
         ) : null}
-      </nav>
+      </motion.nav>
       <AnimatePresence>
         {open && settings && onSettings ? (
           <motion.div

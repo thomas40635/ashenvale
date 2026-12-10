@@ -46,16 +46,19 @@ Une seule famille : **Rubik** (variable). Titres en capitales, graisse 800, inte
 Grands titres (nom des ennemis et héros sur leur portrait, tampons) en graisse 900, avec un léger filtre
 de rugosité pour l'effet tampon. Texte d'effet en 13 px, graisse 420.
 
-**Écran titre (10/12)**, au lancement seulement, avant l'accueil (`src/ui/screens/title/SplashScreen.tsx`) : la
-citadelle au loin (décor `titre`, même illustration que le lieu de combat), une lueur rouge derrière sa plus haute flèche
-comme le soleil du logo, la cendre qui tombe, la brume qui coule et la caméra qui dérive lentement en boucle (dérive
-×2, cadence ×2,6) ; l'orage du menu y passe (éclair sur le décor, lueur sur la brume, tonnerre). Le logo en grand
+**Écran titre (10/12)**, au lancement seulement, avant l'accueil (`src/ui/screens/title/SplashScreen.tsx`), sur le
+même décor que l'accueil (la route, choisie par le concepteur pour la cohérence ; un premier essai sur la citadelle a
+été écarté) : il reste en place d'un écran à l'autre. Le décor vit en boucle : herbes au vent, pluie, brume qui coule,
+lanterne, orage du menu, et une dérive lente de la caméra (×1,6, cadence ×2, aussi sur l'accueil). Le logo en grand
 (60 % de la largeur, 1040 px au plus, son milieu à 40 % de la hauteur), puis « Continuer » au style de « Fin du tour »
 (papier crème tamponné, coins de carte). Arrivée : on sort de la brume épaisse en marchant pendant que le décor
-s'avance ; le logo émerge du flou (0,7 s puis 1,5 s), un éclair fort le salue quand il se pose, le bouton paraît
-(2,1 s). Entrée ou Espace continuent aussi. Sortie : on avance dans le décor, la brume s'épaissit, le bouton s'efface
-et le logo monte se réduire exactement à sa place sur l'accueil (même haut, même largeur), où celui de l'accueil le
-relaie ; l'accueil se lève autour de lui sur son propre décor. Jetons `--splash-*`.
+s'avance ; le logo émerge du flou (0,7 s puis 1,5 s), un éclair le salue quand il se pose, le bouton paraît (2,1 s).
+Entrée ou Espace continuent aussi. Sortie : le bouton s'efface, on fait quelques pas dans le voile de brume et le logo
+monte se réduire exactement à sa place sur l'accueil (0,9 s), où celui de l'accueil le relaie. Jetons `--splash-*`.
+
+**Arrivée de l'accueil (10/12)** : chaque élément sort de la brume (il monte un peu, son flou se dissipe), l'un après
+l'autre : la nappe du sol, l'arbre, les deux héros les plus proches de lui, puis les deux des bords, l'état au-dessus
+d'un héros en cours de partie, enfin les boutons du coin (`HOME_ENTRY`, homeLook.ts, en durées de `--t-slow`).
 
 L'accueil montre le logo du concepteur (`src/ui/assets/ashenvale-logo.webp`) en haut, détouré par un filtre SVG qui
 rend son fond noir transparent, à 36 % de la largeur de la surface, 660 px au plus (jetons `--title-logo-*`). Dessous,

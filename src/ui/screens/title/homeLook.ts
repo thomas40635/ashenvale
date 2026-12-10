@@ -66,6 +66,33 @@ export function heroSpots(count: number): number[] {
   return [...side(left).reverse().map((x) => -x), ...side(right)]
 }
 
+/**
+ * Arrivée de l'accueil, en durées de --t-slow (nulles en animations réduites) : le sol de brume, puis l'arbre, puis les
+ * héros du centre vers les bords, deux par deux, enfin les boutons du coin. Chacun sort de la brume : il monte un peu,
+ * son flou se dissipe.
+ */
+export const HOME_ENTRY = {
+  ground: { delay: 0, dur: 2.6 },
+  tree: { delay: 0.2, dur: 3.4 },
+  hero: { delay: 0.9, step: 0.6, dur: 3 },
+  /** État au-dessus d'un héros en cours de partie : après lui. */
+  status: 1.6,
+  bar: { delay: 2.2, dur: 1.4 },
+  /** Montée (px) et flou (px) de départ. */
+  rise: 22,
+  blur: 9,
+} as const
+
+/** Rang d'arrivée de chaque héros : les plus proches de l'arbre d'abord, deux par deux (un de chaque côté). */
+export function heroEntryRanks(spots: readonly number[]): number[] {
+  const order = spots.map((x, i) => ({ i, d: Math.abs(x) })).sort((a, b) => a.d - b.d || a.i - b.i)
+  const ranks = new Array<number>(spots.length).fill(0)
+  order.forEach((o, n) => {
+    ranks[o.i] = Math.floor(n / 2)
+  })
+  return ranks
+}
+
 /** Ce que fait un clic sur le héros. */
 export function heroActionText(hero: Pick<HomeHero, 'progress'>): string {
   return hero.progress ? 'Continuer' : 'Nouvelle partie'
