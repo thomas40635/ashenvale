@@ -1,0 +1,99 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+  min-height: 100dvh;
+}
+
+/* Table de combat factice : ennemis en haut, héros en bas à gauche ; le lieu en fond, dessous */
+.arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  min-width: 0;
+  padding: var(--sp-7) var(--sp-6) var(--sp-6);
+}
+
+.enemies {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-7);
+}
+
+.heroes {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: var(--sp-6);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: var(--sp-5);
+  border-left: 1px solid var(--c-table-3);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--c-creme);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.h::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-table-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+@media (max-width: 960px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    max-height: none;
+    border-left: 0;
+    border-top: 1px solid var(--c-table-3);
+  }
+}

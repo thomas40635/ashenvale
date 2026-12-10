@@ -1,0 +1,92 @@
+/*
+  Marchand (ShopScreen.tsx), dans le cadre des rencontres (EncounterScene) : sous le marchand, deux rangées centrées,
+  les cartes à vendre, puis la relique et le retrait. Chaque article a son prix dessous.
+*/
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-5);
+  perspective: 1200px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.price {
+  display: inline-flex;
+  min-height: 22px;
+}
+.hidden {
+  visibility: hidden;
+}
+
+.sold {
+  filter: brightness(0.75);
+}
+
+.services {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--sp-8);
+}
+
+/* Relique vendue : sa place vide, un carré au trait de la taille de la carte */
+.emptySlot {
+  display: block;
+  width: var(--card-w);
+  height: var(--card-w);
+  border-radius: var(--r-card);
+  border: 1.5px dashed color-mix(in srgb, var(--c-texte-clair) 30%, transparent);
+}
+
+.remove {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: none;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.remove:hover {
+  transform: translateY(-4px) rotate(-2deg);
+}
+.remove:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 4px;
+}
+.removeMark {
+  position: absolute;
+  right: calc(var(--sp-2) * -1);
+  top: calc(var(--sp-2) * -1);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--c-rouge);
+  color: var(--c-encre);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-display);
+  line-height: 1;
+  box-shadow: var(--shadow-card);
+}
+.removeOff {
+  cursor: not-allowed;
+  filter: saturate(0.3) brightness(0.6);
+}
+.removeOff:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remove:hover {
+    transform: none;
+  }
+}

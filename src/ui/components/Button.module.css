@@ -1,0 +1,106 @@
+/*
+  Hauteurs calées sur les boutons ronds à icône (tokens.css) : sm = --hud-button (barre globale, croix de l'arbre), md =
+  --hud-round (boutons ronds des coins) ; un bouton à texte posé à côté d'un bouton rond a donc sa hauteur. lg : grandes
+  actions (Fin du tour, Acte suivant).
+*/
+.button {
+  --h: var(--hud-round);
+  --bg: var(--c-creme);
+  --fg: var(--c-encre);
+  --bd: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h);
+  padding: 0 calc(var(--h) * 0.5);
+  border: 1.5px solid var(--bd);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) linear,
+    box-shadow var(--t-med) var(--ease-out),
+    opacity var(--t-fast) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sm {
+  --h: var(--hud-button);
+}
+.lg {
+  --h: 54px;
+  font-size: var(--fs-md);
+  letter-spacing: 0.05em;
+}
+
+.primary:hover {
+  --bg: var(--c-creme-2);
+}
+.ghost {
+  --bg: transparent;
+  --fg: var(--c-texte-clair);
+  --bd: color-mix(in srgb, var(--c-texte-clair) 55%, transparent);
+  box-shadow: none;
+}
+.ghost:hover {
+  --bd: var(--c-texte-clair);
+  --bg: color-mix(in srgb, var(--c-texte-clair) 8%, transparent);
+}
+.danger {
+  --bg: var(--c-rouge);
+  --fg: var(--c-encre);
+}
+.danger:hover {
+  --bg: var(--c-rouge-3);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+.button:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+.button:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.round {
+  width: var(--h);
+  padding: 0;
+}
+
+.icon {
+  width: calc(var(--h) * 0.45);
+  height: calc(var(--h) * 0.45);
+}
+
+.label {
+  display: inline-block;
+  padding-top: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover,
+  .button:active {
+    transform: none;
+  }
+}

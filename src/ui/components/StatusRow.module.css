@@ -1,0 +1,49 @@
+/* Rangée de pastilles d'effet (EffectBadge) : chaque pastille garde sa place, une nouvelle s'ajoute au bout */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+}
+
+.item {
+  display: flex;
+}
+
+/* « +N » : un rond d'encre au liseré crème, du diamètre des pastilles voisines (le reste en infobulle) */
+.moreAnchor {
+  flex: none;
+}
+
+.more {
+  --more-d: var(--effect-badge-md);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--more-d);
+  height: var(--more-d);
+  border-radius: 50%;
+  background-color: var(--c-encre);
+  box-shadow:
+    inset 0 0 0 var(--effect-badge-ring) var(--c-texte-clair-doux),
+    0 1px 0 color-mix(in srgb, var(--c-encre) 70%, transparent);
+  color: var(--c-texte-clair);
+  font-size: var(--fs-xs-scene);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.sm {
+  --more-d: var(--effect-badge-sm);
+}
+.lg {
+  --more-d: var(--effect-badge-lg);
+  font-size: var(--fs-sm);
+}

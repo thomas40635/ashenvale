@@ -1,0 +1,24 @@
+/* Carte qui se retourne (FlipCard.tsx) : verso devant, recto derrière, pivotés autour de l'axe vertical. */
+.flip {
+  position: relative;
+  perspective: 1400px;
+}
+
+.inner {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.side {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Recto : posé sur le verso, déjà retourné ; la rotation de la carte le remet à l'endroit. */
+.front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+}

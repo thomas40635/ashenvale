@@ -1,0 +1,530 @@
+/*
+  Arbre de compétences : un voile sur toute la surface (comme la visionneuse du deck), la barre du haut ancrée aux bords
+  de la surface, les colonnes dans la zone sûre. Jetons et traits placés par treeLook.ts (jetons --tree-*).
+*/
+/* Posé sur la table (l'écran du dessous est masqué pendant ce temps, App.tsx) : un voile léger l'assombrit à peine */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tree);
+  background: color-mix(in srgb, var(--c-encre) 35%, transparent);
+  outline: none;
+}
+
+/* Teinte d'une branche (--tree-c) : liseré de ses jetons, traits, en-tête ; la même que le liseré d'EffectDisc */
+.palette-creme {
+  --tree-c: var(--c-texte-clair);
+}
+.palette-sombre {
+  --tree-c: var(--c-brume);
+}
+.palette-rouge {
+  --tree-c: var(--c-rouge-3);
+}
+.palette-cyan {
+  --tree-c: var(--c-cyan);
+}
+
+/* Barre du haut : héros au coin gauche (entre deux runs), titre au centre, oubli et croix au coin droit */
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: calc(var(--hud-top) + var(--hud-button));
+}
+.left {
+  position: absolute;
+  top: var(--hud-top);
+  left: var(--hud-side);
+  display: flex;
+  align-items: center;
+  height: var(--hud-button);
+}
+/* Centré sans transform : le tampon anime le sien (échelle, rotation) */
+.title {
+  position: absolute;
+  top: var(--hud-top);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.actions {
+  position: absolute;
+  top: var(--hud-top);
+  right: var(--hud-side);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--hud-button);
+}
+
+.resetOff {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.resetOff:hover {
+  transform: none;
+}
+
+/* Oubli : le bouton, et sous lui la question en une ligne dans un petit panneau d'encre (comme « Abandonner ? ») */
+.reset {
+  position: relative;
+  display: inline-flex;
+}
+.confirm {
+  position: absolute;
+  top: calc(100% + var(--sp-3));
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--c-encre);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 14%, transparent),
+    var(--shadow-card);
+}
+.question {
+  color: var(--c-texte-clair);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.answers {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Héros dont l'arbre montre les versions (entre deux runs) : petites pastilles, celle du héros affiché cerclée */
+.heroes {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
+.hero {
+  display: block;
+  width: var(--tree-hero);
+  height: var(--tree-hero);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--c-sombre);
+  box-shadow: 0 0 0 var(--effect-badge-ring) color-mix(in srgb, var(--c-texte-clair) 30%, transparent);
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity var(--t-fast) linear,
+    box-shadow var(--t-fast) linear;
+}
+.hero:hover {
+  opacity: 1;
+}
+.hero:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+.heroOn {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--c-creme);
+  cursor: default;
+}
+.heroArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Zone sûre : colonnes, traits et jetons */
+.safe {
+  pointer-events: none;
+}
+.safe > * {
+  pointer-events: auto;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.line {
+  fill: none;
+  stroke: var(--tree-c);
+  stroke-width: var(--tree-line);
+  stroke-linecap: round;
+  transition: opacity var(--t-med) linear;
+}
+.line-idle {
+  stroke: var(--c-texte-clair);
+  opacity: var(--tree-line-idle);
+}
+.line-open {
+  opacity: var(--tree-line-open);
+}
+.line-owned {
+  opacity: 1;
+}
+
+.branch {
+  display: contents;
+}
+
+/* En-tête d'une colonne : glyphe et nom de la branche, dans sa teinte (la branche Héros : le nom du héros) */
+.head {
+  position: absolute;
+  top: var(--tree-head);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--tree-c);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.headIcon {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Place d'un jeton (centrée sur sa position) : le bouton dedans peut trembler sans perdre sa place */
+.spot {
+  position: absolute;
+  width: var(--tree-node);
+  height: var(--tree-node);
+}
+
+.node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tree-node);
+  height: var(--tree-node);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tree-c);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    opacity var(--t-med) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.node:hover {
+  transform: translateY(-2px);
+}
+.node:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 4px;
+}
+/* Acheté : rond plein (EffectDisc fill) ; rien à acheter */
+.owned {
+  cursor: default;
+}
+.owned:hover {
+  transform: none;
+}
+
+/* Trop cher : cerclé, un peu éteint (les nœuds achetables ressortent), coût en ton 'down' */
+.expensive {
+  cursor: not-allowed;
+}
+.expensive .disc {
+  opacity: var(--tree-dim);
+}
+
+/* Verrouillé, côté non pris d'une fourche : estompés */
+.locked,
+.swap {
+  opacity: var(--tree-faded);
+}
+.locked {
+  cursor: not-allowed;
+}
+.swap:hover,
+.swap:focus-visible {
+  opacity: 0.8;
+}
+.readOnly {
+  cursor: default;
+}
+.readOnly:hover {
+  transform: none;
+}
+
+/* Coût : petite pastille d'encre à cheval sur le bas du jeton */
+.cost {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--tree-cost-h) / 2);
+  min-width: var(--tree-cost-h);
+  height: var(--tree-cost-h);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--c-encre);
+  box-shadow: 0 0 0 var(--effect-badge-ring) var(--tree-c);
+  color: var(--c-texte-clair);
+  font-size: var(--fs-tree-cost);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--tree-cost-h);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.expensive .cost {
+  box-shadow: 0 0 0 var(--effect-badge-ring) color-mix(in srgb, var(--tree-c) 45%, transparent);
+  color: var(--c-texte-clair-doux);
+}
+
+/* Échange : petite flèche au coin du jeton, au survol ou au focus */
+.swapMark {
+  position: absolute;
+  top: calc(var(--sp-1) * -1);
+  right: calc(var(--sp-1) * -1);
+  display: grid;
+  place-items: center;
+  width: var(--tree-cost-h);
+  height: var(--tree-cost-h);
+  border-radius: 50%;
+  background: var(--c-encre);
+  box-shadow: 0 0 0 var(--effect-badge-ring) var(--tree-c);
+  color: var(--tree-c);
+  font-size: var(--fs-tree-cost);
+  opacity: 0;
+  transition: opacity var(--t-fast) linear;
+}
+.swap:hover .swapMark,
+.swap:focus-visible .swapMark {
+  opacity: 1;
+}
+
+/* Achat : un anneau de la teinte s'élargit autour du jeton et s'efface */
+.flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: bought var(--tree-flash) var(--ease-out) forwards;
+}
+@keyframes bought {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tree-c) 90%, transparent);
+    background-color: color-mix(in srgb, var(--c-blanc) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 var(--tree-flash-spread) transparent;
+    background-color: transparent;
+  }
+}
+
+/*
+  Bas de l'écran, ancré au bord bas de la surface, sur une seule ligne : la ligne d'état (lecture seule en combat, ou une
+  allocation qui attend le prochain combat) à gauche, les points à dépenser au centre, les onglets des pages à droite.
+*/
+.bottom {
+  position: absolute;
+  left: var(--hud-side);
+  right: var(--hud-side);
+  bottom: var(--hud-bottom);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.budget {
+  grid-column: 2;
+}
+.points {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-texte-clair);
+  font-size: var(--fs-tree-points);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pointsIcon {
+  width: 0.62em;
+  height: 0.62em;
+  color: var(--c-cyan);
+}
+.note {
+  grid-column: 1;
+  justify-self: start;
+  margin: 0;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Onglets des pages : la page affichée en aplat crème, les pages fermées au trait (cadenas), estompées */
+.pages {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: var(--tree-page-gap);
+}
+.page {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: var(--tree-page-w);
+  height: var(--tree-page-h);
+  padding: 0 var(--sp-3);
+  border: 1.5px solid color-mix(in srgb, var(--c-texte-clair) 30%, transparent);
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  background: transparent;
+  color: var(--c-texte-clair-doux);
+  font-family: var(--font-ui);
+  font-size: var(--fs-tree-page);
+  font-weight: var(--fw-display);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: not-allowed;
+  transition:
+    border-color var(--t-fast) linear,
+    opacity var(--t-fast) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.page:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+.pageOn {
+  border-color: var(--c-creme);
+  background: var(--c-creme);
+  color: var(--c-encre);
+  box-shadow: var(--shadow-card);
+  cursor: default;
+}
+/* Prochaine à débloquer : nette ; plus loin : estompée ; débloquée mais vide : au trait pointillé */
+.page-next {
+  color: var(--c-texte-clair);
+}
+.page-locked {
+  opacity: var(--tree-faded);
+}
+.page-soon {
+  border-style: dashed;
+  cursor: default;
+}
+.page-next:hover,
+.page-locked:hover,
+.page-soon:hover {
+  border-color: color-mix(in srgb, var(--c-texte-clair) 60%, transparent);
+}
+.pageLock {
+  width: 0.78em;
+  height: 0.78em;
+}
+.pageLabel {
+  display: block;
+}
+/* Progression vers le seuil, le long du bas de l'onglet */
+.pageBar {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--tree-page-bar);
+  background: color-mix(in srgb, var(--c-texte-clair) 12%, transparent);
+}
+.pageFill {
+  display: block;
+  height: 100%;
+  background: var(--c-cyan);
+  transform-origin: 0 50%;
+}
+
+/* Infobulle d'un jeton */
+.tipText {
+  display: block;
+  color: var(--c-texte-clair);
+}
+.tipStatus {
+  display: block;
+  margin-top: var(--sp-1);
+  font-weight: var(--fw-label);
+}
+.status-owned,
+.status-swap {
+  color: var(--c-cyan);
+}
+.status-available {
+  color: var(--c-texte-clair);
+}
+.status-expensive {
+  color: var(--c-rouge-3);
+}
+.status-locked {
+  color: var(--c-texte-clair-doux);
+}
+
+/* Pouvoir donné par Éveil, Discipline ou Transcendance (ce qui change en ton 'up') */
+.tipPower {
+  --card-fg: var(--c-texte-clair);
+  --card-up: var(--c-rouge-3);
+  display: block;
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid color-mix(in srgb, var(--c-texte-clair) 14%, transparent);
+}
+.tipPowerName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-texte-clair);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.tipPowerIcon {
+  width: 1.3em;
+  height: 1.3em;
+}
+.tipPowerText {
+  display: block;
+  margin-top: var(--gap-tight);
+}
+.tipPowerFoot {
+  display: block;
+  margin-top: var(--gap-tight);
+  color: var(--c-texte-clair-doux);
+}
+.up {
+  color: var(--c-rouge-3);
+  font-weight: var(--fw-title);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node:hover {
+    transform: none;
+  }
+  .flash {
+    display: none;
+  }
+}
+:global(html[data-motion='reduced']) .node:hover {
+  transform: none;
+}
+:global(html[data-motion='reduced']) .flash {
+  display: none;
+}

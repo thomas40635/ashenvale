@@ -1,0 +1,23 @@
+/* Brume entre les lieux (Mist.tsx) : toute la surface, au-dessus des écrans, sans prendre aucun geste */
+.mist {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-mist);
+  pointer-events: none;
+}
+.mist[data-on='false'] {
+  visibility: hidden;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Couche au-dessus de la brume : la carte d'acte y est rendue (portail) ; seuls ses nœuds et son HUD prennent les gestes */
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-over-mist);
+  pointer-events: none;
+}

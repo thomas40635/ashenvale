@@ -1,0 +1,186 @@
+/* Accueil (TitleScreen.tsx). Variables posées par l'écran (homeLook.ts, HOME) : --home-hero, --home-tree-w,
+   --home-tree-h. */
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+/* Logo et parties gagnées : en haut, centrés */
+.top {
+  position: absolute;
+  top: var(--sp-7);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.top :global(*) {
+  pointer-events: auto;
+}
+
+/* Logo du concepteur : une part de la largeur de la surface, plafonnée ; détouré par son filtre (Logo.tsx). L'écran
+   titre (SplashScreen.tsx) pose le sien à cette même place en partant : même haut, même largeur. */
+.mast {
+  margin: 0;
+  line-height: 0;
+}
+.logo {
+  display: block;
+  width: min(calc(var(--stage-w, 1600px) * var(--title-logo-share)), var(--title-logo-max));
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Parties gagnées : sous le logo */
+.wins {
+  line-height: 1;
+}
+.winsInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.star {
+  color: var(--c-cyan);
+}
+
+/* Nappe claire au ras du sol : les pieds des héros et le pied de l'arbre s'y perdent */
+.groundMist {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--home-ground) + var(--home-hero) * 0.45);
+  background: radial-gradient(ellipse 62% 70% at 50% 100%, var(--home-ground-mist), transparent 78%);
+  pointer-events: none;
+}
+
+/* Sol : son milieu, au bas des silhouettes ; héros et arbre s'y placent par leur abscisse */
+.ground {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 100%;
+}
+/* Survol d'un héros ou de l'arbre (ou focus clavier) : le sujet grandit à peine (son propre style), les autres reculent
+   un peu dans la brume. Un filtre et non l'opacité, que l'entrée animée de chacun tient en style posé. */
+.ground:has(> :not(.treeSpot):hover, .treeButton:hover, :focus-visible) > :not(:hover, :focus-within) {
+  filter: opacity(var(--home-recede));
+}
+
+/* Arbre : derrière les héros, le pied au sol, au milieu */
+.treeSpot {
+  position: absolute;
+  left: calc(var(--home-tree-w) / -2);
+  bottom: calc(var(--home-ground) - var(--home-label-h));
+  z-index: 1;
+  width: var(--home-tree-w);
+  transition:
+    opacity var(--t-slow) linear,
+    filter var(--t-slow) linear;
+}
+.gone {
+  opacity: 0 !important;
+}
+
+/* Le bouton ne prend le pointeur que sur l'arbre lui-même (couronne et tronc) et sur son nom */
+.treeButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.treeButton > * {
+  pointer-events: auto;
+}
+.treeButton:focus-visible {
+  outline: none;
+}
+.treeButton:focus-visible .treeName {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+  border-radius: var(--r-inner);
+}
+
+.tree {
+  width: var(--home-tree-w);
+  height: var(--home-tree-h);
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-encre) 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--c-encre) 82%, transparent 100%);
+  transform-origin: 50% 100%;
+  transition: transform var(--t-slow) var(--ease-out);
+}
+.treeButton:hover .tree,
+.treeButton:focus-visible .tree {
+  transform: scale(var(--home-zoom));
+}
+
+.treeName {
+  position: relative;
+  margin-top: calc(var(--sp-2) * -1);
+  /* Première ligne alignée sur le nom des héros : sous leur nom, leur aide prend deux lignes (HomeHero.module.css,
+     .hint), ici la seconde ligne du nom en tient lieu ; la marge comble le reste. */
+  margin-bottom: calc(var(--sp-1) + var(--fs-xs) * 2.4 + 2px - var(--fs-sm) * 1.2);
+  padding: 0 var(--sp-1);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px var(--c-encre);
+}
+/* Sous le nom, centrés et hors du flux (l'arbre ne bouge pas quand des points apparaissent) : le compteur, l'aide */
+.treeUnder {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--sp-1);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.treeButton .badge {
+  position: relative;
+  top: auto;
+  right: auto;
+}
+.treeHint {
+  margin-top: var(--sp-1);
+  color: var(--c-texte-clair-doux);
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  text-shadow: 0 1px 3px var(--c-encre);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--t-med) linear,
+    transform var(--t-med) var(--ease-out);
+}
+.treeButton:hover .treeHint,
+.treeButton:focus-visible .treeHint {
+  opacity: 1;
+  transform: none;
+}

@@ -1,0 +1,106 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-5);
+}
+
+.loot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 52px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--c-encre) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 12%, transparent);
+}
+
+.xp {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 380px;
+}
+
+/* Niveau gagné : à droite de la barre, hors du flux (rien ne bouge quand il apparaît) */
+.level {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--sp-5));
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.levelStamp {
+  margin: 0;
+}
+.xpGain {
+  color: var(--c-cyan);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.xpBar {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+}
+
+/* Éclat de niveau gagné */
+.burst {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c-blanc), color-mix(in srgb, var(--c-cyan) 60%, transparent) 40%, transparent 70%);
+  pointer-events: none;
+  animation: burst var(--t-slow) var(--ease-out) forwards;
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.cards {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-7);
+  min-height: 300px;
+  padding-top: var(--sp-4);
+}
+
+.skip {
+  margin-top: var(--sp-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}
+:global(html[data-motion='reduced']) .burst {
+  display: none;
+}

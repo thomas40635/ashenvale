@@ -1,0 +1,215 @@
+/*
+  Pastille d'effet : un rond d'encre (liseré, icône et trame de points de la couleur du ton, --eb-c), puis la valeur,
+  qui suit le rond dans le flux, centrée sous lui, et ne mord que sur le bas de son liseré (l'icône reste dégagée).
+*/
+.anchor {
+  display: inline-flex;
+  flex: none;
+}
+
+.badge {
+  --eb-d: var(--effect-badge-md);
+  --eb-fs: var(--fs-xs-scene);
+  --eb-c: var(--c-texte-clair);
+  /* Aplat d'un rond plein (fill) et encre de son icône */
+  --eb-fill: var(--eb-c);
+  --eb-on: var(--c-encre);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  color: var(--eb-c);
+  font-family: var(--font-ui);
+  line-height: 1;
+  animation: appear var(--t-med) var(--ease-back);
+}
+
+.disc {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--eb-d);
+  height: var(--eb-d);
+  border-radius: 50%;
+  background-color: var(--c-encre);
+  box-shadow:
+    inset 0 0 0 var(--effect-badge-ring) var(--eb-c),
+    0 1px 0 color-mix(in srgb, var(--c-encre) 70%, transparent);
+}
+
+/* Sceau (Pouvoir posé) : un second liseré du ton autour du rond, détaché par un filet d'encre */
+.seal .disc {
+  box-shadow:
+    inset 0 0 0 var(--effect-badge-ring) var(--eb-c),
+    0 0 0 var(--effect-badge-seal-gap) var(--c-encre),
+    0 0 0 calc(var(--effect-badge-seal-gap) + var(--effect-badge-ring)) var(--eb-c),
+    0 1px 0 color-mix(in srgb, var(--c-encre) 70%, transparent);
+}
+
+/* Trame de points du ton : l'aplat imprimé d'un jeton, à peine visible sous l'icône */
+.disc::before {
+  content: '';
+  position: absolute;
+  inset: var(--effect-badge-ring);
+  border-radius: inherit;
+  background-image: radial-gradient(circle, var(--eb-c) 0 28%, transparent 34%);
+  background-size: calc(var(--eb-d) * var(--effect-badge-dot)) calc(var(--eb-d) * var(--effect-badge-dot));
+  opacity: var(--effect-badge-dots);
+}
+
+.icon {
+  position: relative;
+  width: calc(var(--eb-d) * var(--effect-badge-icon));
+  height: calc(var(--eb-d) * var(--effect-badge-icon));
+  filter: drop-shadow(0 1px 0 var(--c-encre));
+}
+
+/* Cumuls ou compteur : petite pastille de la couleur du ton, détachée du rond par un liseré d'encre */
+.value {
+  position: relative;
+  flex: none;
+  min-width: 1.5em;
+  margin-top: calc(var(--eb-d) * var(--effect-badge-bite) * -1);
+  padding: 0.12em 0.32em 0.1em;
+  border-radius: var(--r-pill);
+  background-color: var(--eb-c);
+  color: var(--c-encre);
+  box-shadow: 0 0 0 var(--effect-badge-ring) var(--c-encre);
+  font-size: var(--eb-fs);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  animation: pop var(--t-med) var(--ease-back);
+}
+
+/* Tailles */
+.sm {
+  --eb-d: var(--effect-badge-sm);
+}
+.md {
+  --eb-d: var(--effect-badge-md);
+}
+.lg {
+  --eb-d: var(--effect-badge-lg);
+  --eb-fs: var(--fs-sm);
+}
+.xl {
+  --eb-d: var(--effect-badge-xl);
+  --eb-fs: var(--fs-sm);
+}
+
+/* Tons : la couleur du liseré, de l'icône, de la trame et de la valeur */
+.neutral {
+  --eb-c: var(--c-texte-clair);
+  --eb-fill: var(--c-creme);
+}
+.good {
+  --eb-c: var(--c-cyan);
+  --eb-fill: var(--c-cyan);
+}
+.bad {
+  --eb-c: var(--c-rouge-3);
+  --eb-fill: var(--c-rouge);
+}
+/* Anthracite (branche Armure de l'arbre) : liseré brume lisible sur l'encre, aplat anthracite et icône crème */
+.sombre {
+  --eb-c: var(--c-brume);
+  --eb-fill: var(--c-sombre-3);
+  --eb-on: var(--c-texte-clair);
+}
+.feu {
+  --eb-c: var(--c-feu);
+}
+.glace {
+  --eb-c: var(--c-glace);
+}
+.foudre {
+  --eb-c: var(--c-foudre);
+}
+.poison {
+  --eb-c: var(--c-poison);
+}
+
+/* Rond plein : l'aplat du ton, la trame et l'icône à l'encre (un nœud acheté de l'arbre) */
+.fill .disc {
+  background-color: var(--eb-fill);
+}
+.fill .disc::before {
+  background-image: radial-gradient(circle, var(--c-encre) 0 28%, transparent 34%);
+  opacity: var(--effect-badge-fill-dots);
+}
+.fill .icon {
+  color: var(--eb-on);
+  filter: none;
+}
+
+/* Aperçu d'une carte ou d'un pouvoir survolé (comme les jauges) : la pastille à venir bat avec un halo de son ton ;
+   celle qui partira bat, éteinte ; une valeur qui changera montre déjà la valeur à venir, qui bat */
+.new {
+  animation: forecast 1.1s ease-in-out infinite alternate;
+}
+.new .disc {
+  box-shadow:
+    inset 0 0 0 var(--effect-badge-ring) var(--eb-c),
+    0 0 8px color-mix(in srgb, var(--eb-c) 60%, transparent);
+}
+.gone {
+  filter: grayscale(1);
+  animation: forecast 1.1s ease-in-out infinite alternate-reverse;
+}
+.up .value,
+.down .value {
+  animation: forecast 1.1s ease-in-out infinite alternate;
+}
+.down .value {
+  background-color: var(--c-creme);
+}
+
+@keyframes forecast {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .value,
+  .new,
+  .gone,
+  .up .value,
+  .down .value {
+    animation: none;
+  }
+  .new {
+    opacity: 0.75;
+  }
+  .gone {
+    opacity: 0.4;
+  }
+}

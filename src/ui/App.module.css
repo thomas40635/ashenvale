@@ -1,0 +1,14 @@
+/* Couche d'un écran : occupe toute la scène ; deux couches se croisent pendant une transition. */
+.screen {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+/* Écran courant et barre globale : sans boîte propre ; masqués (mais montés) pendant que l'arbre est ouvert */
+.under {
+  display: contents;
+}
+.under[data-hidden] {
+  visibility: hidden;
+}

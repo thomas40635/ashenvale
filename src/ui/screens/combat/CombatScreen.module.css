@@ -1,0 +1,469 @@
+/*
+  Table de combat : zone sûre de 1600 x 900, centrée dans la surface qui remplit la fenêtre (Stage.tsx).
+  Les positions viennent de layout.ts (styles en ligne) ; ici, seulement l'apparence. Les ennemis et la main restent
+  centrés ; le héros, les piles, la fin du tour et le mana s'ancrent aux bords de la surface, hors de la zone sûre.
+  Sans rognage : les voiles (visionneuse, tampon) couvrent toute la surface, au-delà de la zone sûre.
+*/
+.screen {
+  position: relative;
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  /* Le glisser des cartes est géré par la main (.slot) ; le pincement reste possible sur la table. */
+  touch-action: pinch-zoom;
+}
+
+.screen[data-targeting] {
+  cursor: crosshair;
+}
+
+/* Toute la surface (la zone sûre plus ses marges, --safe-*), sous tout le reste : les gestes sur la table vide hors
+   de la zone sûre (clic qui annule, clic droit, pointeur suivi) arrivent aux gestionnaires de la racine */
+.catcher {
+  position: absolute;
+  inset: calc(var(--safe-top, 0px) * -1) calc(var(--safe-left, 0px) * -1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ennemis                                                              */
+/* ------------------------------------------------------------------ */
+
+.enemies {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+  pointer-events: none;
+}
+
+.enemy {
+  position: absolute;
+  left: 0;
+  pointer-events: auto;
+}
+
+.lunge {
+  position: relative;
+}
+
+/* Trajet d'arrivée (EnemyRow, arrival.ts) : l'ennemi grandit autour de son centre */
+.approach {
+  transform-origin: 50% 50%;
+}
+
+/* L'ennemi qui agit : une lueur d'accent, rien de plus. */
+.acting {
+  filter: drop-shadow(0 0 var(--sp-3) color-mix(in srgb, var(--c-accent) 35%, transparent));
+}
+
+.intentBox {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--combat-intent-h) * var(--k, 1));
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.intentAimed {
+  transform: scale(1.12);
+}
+
+.intentFlip {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.enemy .crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.enemy .crack path {
+  fill: none;
+  stroke: var(--c-encre);
+  stroke-width: 2.6;
+  stroke-linejoin: bevel;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(1px 0 0 var(--c-blanc));
+}
+
+/* Coup mortel annoncé (aperçu de la carte survolée) : un crâne à l'encre rouge sur l'illustration, qui bat comme la
+   jauge */
+.enemy .lethal {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 34%;
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: var(--c-rouge);
+  filter: drop-shadow(0 0 1px var(--c-encre)) drop-shadow(0 2px 6px color-mix(in srgb, var(--c-encre) 60%, transparent));
+  pointer-events: none;
+  animation: lethal 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes lethal {
+  from {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enemy .lethal {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Héros : pastilles, carte, cercles de vie (de haut en bas), au coin bas gauche */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero-gap);
+  width: var(--hero-w);
+}
+
+/* La carte du héros et son panneau de statistiques, qui s'ouvre au-dessus d'elle, sur les pastilles : il garde ainsi
+   la table au-dessus de lui libre */
+.heroCard {
+  position: relative;
+}
+.heroCard .heroPanel {
+  bottom: calc(100% + var(--hero-gap));
+}
+
+/* Survol de la carte (le panneau s'ouvre) : elle se soulève un peu, sans tourner ; à part du lunge, que la mise en
+   scène anime */
+.heroLift {
+  transform-origin: 50% 100%;
+  transition: transform var(--t-med) var(--ease-back);
+}
+.heroLift[data-lifted] {
+  transform: translateY(var(--hero-lift-y)) scale(var(--hero-lift-scale));
+}
+
+/* Sous la carte : PV, armure et emplacement à venir, trois cercles égaux qui font à eux trois sa largeur
+   (layout.ts : HERO_VITAL) */
+.heroVitals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--hero-gap);
+}
+
+/* Compteur du passif, Pouvoirs posés puis altérations, au-dessus de la carte : une rangée de hauteur réservée, qui
+   part de la gauche et peut déborder à droite sans rien déplacer (la zone ne change jamais de taille), jusqu'à
+   HERO_BADGES.max pastilles (layout.ts) ; « +N » regroupe le reste */
+.hero .heroBadges {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  height: var(--hero-badges-h);
+  width: max-content;
+  min-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Piles, mana, fin du tour                                             */
+/* ------------------------------------------------------------------ */
+
+.pile {
+  position: absolute;
+}
+
+/* Rangée du bas : le chiffre et les losanges, centrés ensemble sur l'axe de la main et en hauteur */
+.mana {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.energyPulse {
+  display: inline-block;
+}
+
+/* Pouvoirs du héros, en cartes à droite de la carte du héros : chacune à sa place réservée (layout.ts : powerSlots) */
+.powers {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.powerSlot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+/* Fin du tour au-dessus des piles, de toute leur largeur ; « Tour 31/50 » au-dessus d'elle, à droite, dès que les
+   ennemis s'enragent (RULES.enrageTurn) : sa bulle s'ouvre vers le haut, sur la table vide */
+.endTurn {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+.endTip {
+  align-self: stretch;
+}
+
+.turnLimit {
+  color: var(--c-rouge);
+  font-size: var(--fs-xs-scene);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: none;
+}
+
+/*
+  Fin du tour au style des cartes (CardView.module.css : .face) : coins de carte, papier crème au liseré d'encre fin,
+  mouchetures et grain d'encre par-dessus. Le papier et les lettres passent au filtre tampon (UiDefs : ui-stamp) : bords
+  un peu rongés et quelques manques, comme une impression usée.
+*/
+.endButton {
+  width: 100%;
+  isolation: isolate;
+  border: none;
+  border-radius: var(--r-card);
+  background: transparent;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-display);
+  letter-spacing: 0.06em;
+}
+
+/* Le papier : l'aplat du bouton (crème, plus clair au survol) et son liseré, tamponnés */
+.endButton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-encre) 80%, transparent);
+  filter: url(#ui-stamp);
+  transition: background-color var(--t-fast) linear;
+}
+
+/* Mouchetures et grain d'encre, par-dessus le texte comme sur la face d'une carte */
+.endButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background-color: var(--c-encre);
+  opacity: 0.22;
+  -webkit-mask-image: var(--tex-speckle), var(--tex-grain);
+  mask-image: var(--tex-speckle), var(--tex-grain);
+  -webkit-mask-size: var(--tex-speckle-size), var(--tex-grain-size);
+  mask-size: var(--tex-speckle-size), var(--tex-grain-size);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  pointer-events: none;
+}
+
+/* Le sablier et le libellé, imprimés au tampon */
+.endButton > * {
+  filter: url(#ui-stamp);
+}
+
+/* Plus rien à jouer (aucune carte jouable, aucun pouvoir prêt) : liseré et halo d'accent, une lueur fixe */
+.endButton[data-idle] {
+  box-shadow:
+    0 0 0 var(--combat-end-ring) var(--c-accent),
+    0 0 var(--combat-end-glow) color-mix(in srgb, var(--c-accent) 55%, transparent),
+    var(--shadow-card);
+}
+
+/* ------------------------------------------------------------------ */
+/* Main                                                                 */
+/* ------------------------------------------------------------------ */
+
+.hand {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: var(--z-combat-hand);
+}
+
+.slot {
+  position: absolute;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ciblage                                                              */
+/* ------------------------------------------------------------------ */
+
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-combat-line);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lineInk {
+  fill: none;
+  stroke: var(--c-encre);
+  stroke-width: calc(var(--combat-line) * 2.2);
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.lineTrail {
+  fill: none;
+  stroke: var(--c-creme);
+  stroke-width: var(--combat-line);
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+}
+
+.lineRing {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 3;
+}
+
+.lineEye {
+  fill: var(--c-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Couches : vol, glisser, remélange                                    */
+/* ------------------------------------------------------------------ */
+
+.flightLayer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-combat-flight);
+  pointer-events: none;
+}
+
+.flying,
+.ghost,
+.shuffleCard {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ghost {
+  filter: drop-shadow(0 var(--sp-4) var(--sp-5) color-mix(in srgb, var(--c-encre) 60%, transparent));
+}
+
+.ghost[data-armed] {
+  filter: drop-shadow(0 0 var(--sp-3) color-mix(in srgb, var(--c-creme) 45%, transparent))
+    drop-shadow(0 var(--sp-4) var(--sp-5) color-mix(in srgb, var(--c-encre) 60%, transparent));
+}
+
+/* ------------------------------------------------------------------ */
+/* Visionneuse de pile                                                  */
+/* ------------------------------------------------------------------ */
+
+.viewer {
+  position: absolute;
+  /* Toute la surface : la zone sûre plus ses marges (--safe-*, Stage.tsx) */
+  inset: calc(var(--safe-top, 0px) * -1) calc(var(--safe-left, 0px) * -1);
+  z-index: var(--z-combat-viewer);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-7) var(--sp-8);
+  background: color-mix(in srgb, var(--c-encre) 88%, transparent);
+  -webkit-backdrop-filter: blur(var(--sp-1));
+  backdrop-filter: blur(var(--sp-1));
+}
+
+.viewerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* La barre globale reste libre en haut à droite. */
+  margin-right: var(--combat-topbar-clear);
+}
+
+.viewerTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.viewerCount {
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewerGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--sp-5);
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: var(--sp-2) var(--sp-1) var(--sp-6);
+  overflow-y: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tampon de fin                                                        */
+/* ------------------------------------------------------------------ */
+
+.stampVeil {
+  position: absolute;
+  /* Toute la surface, comme la visionneuse */
+  inset: calc(var(--safe-top, 0px) * -1) calc(var(--safe-left, 0px) * -1);
+  z-index: var(--z-combat-stamp);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-encre) 55%, transparent);
+  pointer-events: auto;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.04em 0.18em 0;
+  border: 0.06em solid currentColor;
+  border-radius: 0.06em;
+  color: var(--c-creme);
+  font-size: var(--fs-stamp);
+  font-weight: var(--fw-display);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.stampVeil[data-outcome='lost'] .stamp {
+  color: var(--c-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intentBox {
+    transition: none;
+  }
+}

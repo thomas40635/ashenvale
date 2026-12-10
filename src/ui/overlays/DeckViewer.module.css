@@ -1,0 +1,86 @@
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-8) var(--sp-7);
+  background: color-mix(in srgb, var(--c-encre) 84%, transparent);
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-texte-clair);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  line-height: 1;
+}
+.deckIcon {
+  width: 0.9em;
+  height: 0.9em;
+}
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ancré au coin haut droit de la surface, aux marges des bords (comme la barre globale) */
+.close {
+  position: absolute;
+  top: var(--hud-top);
+  right: var(--hud-side);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--c-texte-clair) 45%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-texte-clair);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: border-color var(--t-fast) linear;
+}
+.close:hover {
+  border-color: var(--c-texte-clair);
+}
+.close:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+
+/* Zone défilante ; la grille y est centrée tant qu'elle tient */
+.scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1320px;
+  min-height: 0;
+  padding: var(--sp-4) var(--sp-3) var(--sp-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin: auto 0;
+}
+
+/* Une carte de la grille ; la marque de l'arbre mord sur son coin bas droit */
+.slot {
+  position: relative;
+}
+.mark {
+  position: absolute;
+  right: calc(var(--sp-2) * -1);
+  bottom: calc(var(--sp-2) * -1);
+  z-index: 1;
+  border-radius: 50%;
+}

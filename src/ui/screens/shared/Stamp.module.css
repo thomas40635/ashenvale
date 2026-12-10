@@ -1,0 +1,34 @@
+.stamp {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: var(--fw-display);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: 50% 60%;
+}
+
+.xl {
+  font-size: calc(var(--fs-xl) * 5);
+}
+.lg {
+  font-size: calc(var(--fs-xl) * 3.2);
+}
+.md {
+  font-size: calc(var(--fs-xl) * 2);
+}
+.sm {
+  font-size: var(--fs-xl);
+}
+
+.creme {
+  color: var(--c-creme);
+}
+.rouge {
+  color: var(--c-rouge);
+}
+.cyan {
+  color: var(--c-cyan);
+}

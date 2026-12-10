@@ -1,0 +1,252 @@
+/* Gabarit d'une carte imprimée (voir CardView) pour les choix hors combat. Tout est en em, échelle --k. */
+.card {
+  --cw: var(--card-w);
+  --k: 1;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: var(--card-ratio);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: calc(var(--fs-sm) * var(--k));
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.interactive {
+  cursor: pointer;
+}
+
+.creme {
+  --bg: var(--c-creme);
+  --fg: var(--c-texte);
+  --line: var(--c-encre);
+  --mark: var(--c-rouge);
+  --speck: var(--c-encre);
+  --edge: var(--c-encre);
+}
+.sombre {
+  --bg: var(--c-sombre);
+  --fg: var(--c-texte-clair);
+  --line: var(--c-gris-2);
+  --mark: var(--c-rouge);
+  --speck: var(--c-texte-clair);
+  --edge: var(--c-encre);
+}
+.rouge {
+  --bg: var(--c-rouge);
+  --fg: var(--c-encre);
+  --line: var(--c-encre);
+  --mark: var(--c-blanc);
+  --speck: var(--c-rouge-4);
+  --edge: var(--c-rouge-4);
+}
+.cyan {
+  --bg: var(--c-cyan);
+  --fg: var(--c-encre);
+  --line: var(--c-encre);
+  --mark: var(--c-rouge-4);
+  --speck: var(--c-cyan-3);
+  --edge: var(--c-cyan-3);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.62em 0.62em 0.7em;
+  border-radius: calc(var(--r-card) * var(--k));
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+    var(--shadow-card);
+  transition:
+    transform var(--t-med) var(--ease-out),
+    box-shadow var(--t-med) var(--ease-out),
+    filter var(--t-med) var(--ease-out);
+}
+.face::before,
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.face::before {
+  background-color: var(--speck);
+  opacity: 0.26;
+  -webkit-mask-image: var(--tex-speckle);
+  mask-image: var(--tex-speckle);
+  -webkit-mask-size: var(--tex-speckle-size);
+  mask-size: var(--tex-speckle-size);
+}
+.face::after {
+  background-color: var(--c-encre);
+  opacity: 0.2;
+  -webkit-mask-image: var(--tex-grain);
+  mask-image: var(--tex-grain);
+  -webkit-mask-size: var(--tex-grain-size);
+  mask-size: var(--tex-grain-size);
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(circle, var(--c-cyan-2) 0 32%, transparent 38%);
+  background-size: 0.42em 0.42em;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 8%, var(--c-encre) 92%);
+  mask-image: linear-gradient(to bottom, transparent 8%, var(--c-encre) 92%);
+}
+.accent {
+  position: absolute;
+  inset: 0.24em;
+  z-index: 3;
+  border: max(1px, calc(1px * var(--k))) solid var(--c-accent);
+  border-radius: calc(var(--r-inner) * var(--k));
+  pointer-events: none;
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: 1.06em;
+  font-weight: var(--fw-title);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.frame {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: max(1px, calc(1px * var(--k))) solid var(--line);
+  border-radius: calc(var(--r-inner) * var(--k));
+  background: var(--art-bg);
+  overflow: hidden;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Carte carrée (le coffre d'un trésor) : même face, au carré, comme la relique sur laquelle elle se retourne. */
+.square {
+  aspect-ratio: 1 / 1;
+}
+
+/* Verso : le dos des cartes (voir CardBack), anthracite en dégradé et double filet gris ; il porte le choix à faire.
+   L'œil de la marque remplace l'illustration quand il n'y en a pas (« Partir »). */
+.verso {
+  --bg: var(--c-sombre);
+  --fg: var(--c-texte-clair);
+  --line: var(--c-gris-2);
+  --speck: var(--c-texte-clair);
+  --edge: var(--c-encre);
+}
+.verso .face {
+  background-image: radial-gradient(circle at 50% 45%, var(--c-sombre-3), var(--c-sombre-2) 72%);
+}
+.verso .face::before {
+  opacity: 0.16;
+}
+.versoFrame,
+.versoFrame::after {
+  position: absolute;
+  z-index: 0;
+  border: max(1px, calc(1px * var(--k))) solid var(--c-gris-2);
+  pointer-events: none;
+}
+.versoFrame {
+  inset: 0.26em;
+  border-radius: calc(var(--r-inner) * var(--k));
+  opacity: 0.85;
+}
+.versoFrame::after {
+  content: '';
+  inset: 0.2em;
+  border-width: max(1px, calc(0.6px * var(--k)));
+  border-radius: calc(var(--r-inner) * var(--k) * 0.7);
+  opacity: 0.55;
+}
+.emblem {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Carte ronde (personnage d'une rencontre) : la face imprimée en disque, l'illustration dans un cadre rond au filet
+   d'encre, comme le cadre d'une carte carrée. */
+.round {
+  aspect-ratio: 1 / 1;
+}
+.round .face {
+  padding: 0.75em;
+  border-radius: 50%;
+}
+.round .frame {
+  border-radius: 50%;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 2.45em;
+  font-size: 1em;
+  font-weight: var(--fw-text);
+  line-height: 1.25;
+}
+
+.interactive:hover .face,
+.interactive:focus-visible .face {
+  transform: translateY(-5%);
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+    var(--shadow-lift);
+}
+.card:focus-visible {
+  outline: none;
+}
+.card:focus-visible .face {
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) var(--c-cyan),
+    var(--shadow-lift);
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+.disabled .face {
+  filter: saturate(0.3) brightness(0.6);
+}
+.disabled:hover .face {
+  transform: translateY(-1%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive:hover .face,
+  .interactive:focus-visible .face {
+    transform: none;
+  }
+}
+:global(html[data-motion='reduced']) .interactive:hover .face,
+:global(html[data-motion='reduced']) .interactive:focus-visible .face {
+  transform: none;
+}

@@ -1,0 +1,216 @@
+/*
+  Panneau de statistiques du héros, au style des infobulles (Tooltip.module.css : .layer et .slot) : même aplat d'encre,
+  même liseré et même ombre, même texte, mêmes marges, et la même apparition (il monte de 4 px en fondu) et disparition.
+  Il est posé dans la scène, déjà réduite : --tip-scene-s lui rend à l'écran la taille d'une infobulle. Il se pose
+  au-dessus de son conteneur (zone du héros, HUD de run), aligné à gauche, et se survole : le nom de la Chance y ouvre
+  sa bulle.
+*/
+.panel {
+  --k: var(--tip-scene-s);
+  /* Apparition et disparition des infobulles (tipLayer.ts : IN_MS, OUT_MS, EASE_OUT, EASE_IN, NUDGE) */
+  --tip-in: 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  --tip-out: 220ms cubic-bezier(0.55, 0, 0.75, 0.3);
+  --tip-nudge: 4px;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--stats-gap));
+  z-index: var(--z-combat-panel);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sp-2) * var(--k));
+  width: calc(var(--stats-w) * var(--k));
+  padding: calc(var(--sp-2) * var(--k)) calc(var(--sp-3) * var(--k));
+  border-radius: calc(var(--r-inner) * var(--k));
+  background: var(--c-encre);
+  color: var(--c-texte-clair);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 14%, transparent),
+    var(--shadow-card);
+  font-family: var(--font-ui);
+  font-size: calc(var(--tip-fs) / var(--stage-s, 1));
+  font-weight: var(--fw-text);
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--tip-in),
+    translate var(--tip-in),
+    display var(--tip-in) allow-discrete;
+}
+@starting-style {
+  .panel {
+    opacity: 0;
+    translate: 0 calc(var(--tip-nudge) * var(--k));
+  }
+}
+
+/* Fermé : hors de la vue (en fondu, comme une infobulle qui repart), mais toujours dans le document (description de
+   la carte du héros) */
+.panel[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 calc(var(--tip-nudge) * var(--k));
+  transition:
+    opacity var(--tip-out),
+    translate var(--tip-out),
+    display var(--tip-out) allow-discrete;
+}
+
+/* Niveau : son chiffre, l'étoile et la barre d'XP, puis la valeur à droite (largeur réservée, la barre ne bouge pas) */
+.level {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sp-2) * var(--k));
+}
+
+.levelNum {
+  flex: none;
+  color: var(--c-cyan);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La jauge prend le texte du panneau (et non la taille fixe des jauges de la scène) */
+.level .xp {
+  flex: 1 1 auto;
+  font-size: 1em;
+}
+.level .value {
+  flex: none;
+  text-align: right;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sp-1) * var(--k));
+  margin: 0;
+  padding-top: calc(var(--sp-2) * var(--k));
+  border-top: 1px solid color-mix(in srgb, var(--c-texte-clair) 12%, transparent);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: calc(var(--sp-3) * var(--k));
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sp-2) * var(--k));
+  min-width: 0;
+  color: var(--c-texte-clair-doux);
+}
+
+.icon {
+  flex: none;
+  width: var(--stats-icon);
+  height: var(--stats-icon);
+  color: var(--c-texte-clair);
+}
+/* Nom dont le détail s'ouvre au survol (Chance, pouvoir verrouillé) : souligné en pointillé, comme un mot-clé */
+.hint {
+  cursor: help;
+  text-decoration: underline dotted color-mix(in srgb, var(--c-texte-clair) 55%, transparent);
+  text-underline-offset: 0.2em;
+}
+.hintLine {
+  display: block;
+}
+.hintLine + .hintLine {
+  margin-top: 0.4em;
+}
+
+/* Le cœur des PV en corail, comme leur jauge ; le mana en rouge, comme ses losanges sous la main */
+.row[data-stat='pv'] .icon,
+.row[data-stat='mana'] .icon {
+  color: var(--c-rouge);
+}
+
+.value {
+  margin: 0;
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Pouvoirs : une ligne par emplacement, après le passif ; nom, puis coût (losange de mana) et délai (sablier) */
+.powers .icon {
+  color: var(--c-creme);
+}
+
+.power {
+  display: flex;
+  flex: none;
+  margin: 0;
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Case fixe : les chiffres s'alignent d'un pouvoir à l'autre */
+.powerCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--sp-1) * var(--k));
+  min-width: var(--stats-power-cell);
+}
+
+.powerIcon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--c-texte-clair-doux);
+}
+/* Le losange du mana toujours en rouge, comme ses losanges sous la main (pouvoir verrouillé compris, éteint avec sa
+   ligne) */
+.powerCell:first-child .powerIcon {
+  color: var(--c-rouge);
+}
+
+/* Emplacement verrouillé : ligne éteinte */
+.muted .label,
+.muted .power {
+  opacity: 0.7;
+}
+.muted .power,
+.muted .icon {
+  color: var(--c-texte-clair-doux);
+}
+
+/* Passif : un titre d'infobulle et sa définition */
+.passive {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  margin: 0;
+  padding-top: calc(var(--sp-2) * var(--k));
+  border-top: 1px solid color-mix(in srgb, var(--c-texte-clair) 12%, transparent);
+}
+
+.passiveName {
+  font-weight: var(--fw-title);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.passiveText {
+  color: var(--c-texte-clair-doux);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel[hidden] {
+    transition: none;
+  }
+}
+:global(html[data-motion='reduced']) .panel,
+:global(html[data-motion='reduced']) .panel[hidden] {
+  transition: none;
+}

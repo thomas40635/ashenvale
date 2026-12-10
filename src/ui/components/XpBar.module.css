@@ -1,0 +1,72 @@
+.anchor {
+  display: flex;
+  width: 100%;
+}
+
+.xp {
+  --p: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 80px;
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  line-height: 1;
+}
+
+.star {
+  width: 15px;
+  height: 15px;
+  color: var(--c-cyan);
+}
+
+.n {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.levelUp {
+  animation: level var(--t-slow) var(--ease-back);
+}
+
+.track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--c-texte-clair) 16%, transparent);
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--c-cyan);
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+  transition: transform var(--t-slow) var(--ease-out);
+}
+
+@keyframes level {
+  0% {
+    transform: scale(1.6) rotate(-12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelUp {
+    animation: none;
+  }
+}

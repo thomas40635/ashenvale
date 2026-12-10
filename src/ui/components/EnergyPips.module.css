@@ -1,0 +1,166 @@
+.energy {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  line-height: 1;
+}
+
+.num {
+  display: inline-block;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Plus de mana : chiffre éteint */
+.spent {
+  color: var(--c-texte-clair-doux);
+}
+
+.down {
+  animation: spend var(--t-med) var(--ease-out);
+}
+.up {
+  animation: gain var(--t-slow) var(--ease-back);
+}
+
+/* Cinq losanges par rangée au plus : une grosse réserve de mana passe sur deux rangées sans élargir le bloc */
+.pips {
+  --pip-w: 11px;
+  --pip-gap: 3px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pip-gap);
+  max-width: calc(var(--pip-w) * 5 + var(--pip-gap) * 4);
+}
+
+.pip {
+  width: var(--pip-w);
+  height: 15px;
+  fill: none;
+  stroke: var(--c-rouge);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  overflow: visible;
+  transition:
+    fill var(--t-fast) linear,
+    stroke var(--t-fast) linear,
+    transform var(--t-med) var(--ease-back);
+}
+
+.full {
+  fill: var(--c-rouge);
+}
+
+.extra.full {
+  fill: var(--c-accent);
+  stroke: var(--c-accent);
+  transform: scale(1.12);
+}
+
+/* Aperçu d'une carte : les losanges qu'elle dépenserait s'allument en crème et battent doucement */
+.spend {
+  fill: var(--c-creme);
+  stroke: var(--c-creme);
+  transform: translateY(-12%) scale(1.08);
+  animation: pending calc(var(--t-slow) * 2) var(--ease-out) infinite;
+}
+
+/* Losanges qui manquent pour payer la carte : au trait pointillé, couleur d'accent */
+.missing {
+  fill: color-mix(in srgb, var(--c-accent) 18%, transparent);
+  stroke: var(--c-accent);
+  stroke-dasharray: 2.2 1.6;
+  animation: pending calc(var(--t-slow) * 2) var(--ease-out) infinite;
+}
+
+/* Grande taille (chiffre au-dessus) */
+.lg {
+  gap: var(--sp-2);
+}
+.lg .num {
+  font-size: var(--fs-energy, var(--fs-xl));
+}
+.lg .pips {
+  --pip-w: calc(var(--fs-energy, var(--fs-xl)) * 0.29);
+  --pip-gap: var(--sp-1);
+}
+.lg .pip {
+  width: var(--pip-w);
+  height: calc(var(--fs-energy, var(--fs-xl)) * 0.4);
+  stroke-width: 1.6;
+}
+
+/* En rangée (table de combat) : chiffre à gauche, losanges à droite sur une seule ligne. La rangée des losanges a la
+   largeur du max (--pip-cap) : le bloc se centre sur elle, et un losange en plus déborde à droite sans le déplacer.
+   Le chiffre a la hauteur des losanges (--fs-mana) ; sa boîte est rognée à la hauteur des capitales pour se centrer
+   sur eux. */
+.row {
+  flex-direction: row;
+  gap: var(--sp-3);
+}
+.row .num {
+  font-size: var(--fs-mana);
+  text-align: right;
+  text-box: trim-both cap alphabetic;
+}
+.row .pips {
+  --pip-w: var(--mana-pip-w);
+  --pip-gap: var(--mana-pip-gap);
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: max(0px, calc(var(--pip-cap, 0) * var(--pip-w) + (var(--pip-cap, 0) - 1) * var(--pip-gap)));
+  max-width: none;
+}
+.row .pip {
+  flex: none;
+  height: var(--mana-pip-h);
+  stroke-width: 1.5;
+}
+
+@keyframes spend {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gain {
+  0% {
+    transform: scale(1.3);
+    color: var(--c-rouge-3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pending {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .down,
+  .up,
+  .spend,
+  .missing {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduced']) .spend,
+:global(html[data-motion='reduced']) .missing {
+  animation: none;
+}

@@ -1,0 +1,22 @@
+/* Menu (MenuShell.tsx) : le décor couvre la surface sous la brume et ne prend aucun geste ; l'écran, devant la brume,
+   les reprend (la couche au-dessus de la brume les laisse passer). */
+.shell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Lueur d'un éclair sur la brume (thunder.ts) : pâle, venue du haut, à l'abscisse de l'éclair ; éteinte au repos */
+.glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 70% 60% at var(--thunder-x, 50%) 0%, var(--c-brume), transparent 75%);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}

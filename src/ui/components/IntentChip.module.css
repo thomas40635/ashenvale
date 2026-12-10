@@ -1,0 +1,74 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--c-encre) 72%, transparent);
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  line-height: 1;
+  animation: drop var(--t-med) var(--ease-back);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ic, var(--c-texte-clair));
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.value {
+  color: var(--c-texte-clair);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.attaque {
+  --ic: var(--c-rouge-3);
+}
+.defense {
+  --ic: var(--c-armure);
+}
+.soin {
+  --ic: var(--c-soin);
+}
+.invocation {
+  --ic: var(--c-gris-3);
+}
+.malediction {
+  --ic: var(--c-poison);
+}
+.renfort {
+  --ic: var(--c-or);
+}
+.vol {
+  --ic: var(--c-or);
+}
+.mystere {
+  --ic: var(--c-gris-3);
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}

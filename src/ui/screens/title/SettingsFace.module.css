@@ -1,0 +1,139 @@
+/* Recto de la carte « Paramètres » (SettingsFace.tsx) : la face imprimée sombre des cartes (voir ChoiceCard), à la
+   taille de la carte retournée ; les réglages en lignes séparées d'un filet. Tout est en em, échelle --k. */
+.face {
+  --k: calc(var(--menu-card-w) / var(--card-w));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.62em 0.62em 0.7em;
+  border-radius: calc(var(--r-card) * var(--k));
+  background-color: var(--c-sombre);
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  font-size: calc(var(--fs-sm) * var(--k));
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--c-encre) 80%, transparent),
+    var(--shadow-lift);
+}
+.face::before,
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.face::before {
+  background-color: var(--c-texte-clair);
+  opacity: 0.16;
+  -webkit-mask-image: var(--tex-speckle);
+  mask-image: var(--tex-speckle);
+  -webkit-mask-size: var(--tex-speckle-size);
+  mask-size: var(--tex-speckle-size);
+}
+.face::after {
+  background-color: var(--c-encre);
+  opacity: 0.2;
+  -webkit-mask-image: var(--tex-grain);
+  mask-image: var(--tex-grain);
+  -webkit-mask-size: var(--tex-grain-size);
+  mask-size: var(--tex-grain-size);
+}
+
+.head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4em;
+  margin-bottom: 0.5em;
+}
+.title {
+  font-size: 1.06em;
+  font-weight: var(--fw-title);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.25em -0.25em 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-texte-clair-doux);
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: color var(--t-fast) linear;
+}
+.close:hover {
+  color: var(--c-texte-clair);
+}
+
+/* Un réglage : icône, puis son nom et sa valeur dessous ; la ligne entière est le bouton */
+.row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+  align-items: center;
+  gap: 0.55em;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 0.3em;
+  border: 0;
+  border-top: max(1px, calc(1px * var(--k))) solid color-mix(in srgb, var(--c-gris-2) 55%, transparent);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast) linear;
+}
+.row:hover {
+  background: color-mix(in srgb, var(--c-texte-clair) 7%, transparent);
+}
+.icon {
+  font-size: 1.15em;
+  color: var(--c-cyan);
+}
+.row[aria-pressed='false'] .icon {
+  color: var(--c-texte-clair-doux);
+}
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  min-width: 0;
+}
+.label {
+  font-size: 0.82em;
+  font-weight: var(--fw-text);
+  color: var(--c-texte-clair-doux);
+}
+.value {
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--c-texte-clair);
+}
+.row[aria-pressed='false'] .value {
+  color: var(--c-texte-clair-doux);
+}
+
+.close:focus-visible,
+.row:focus-visible {
+  outline: max(2px, calc(2px * var(--k))) solid var(--c-cyan);
+  outline-offset: -2px;
+  border-radius: calc(var(--r-inner) * var(--k));
+}

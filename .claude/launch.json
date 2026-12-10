@@ -1,0 +1,88 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cards-hero",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "ashenvale-a",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5181",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "ashenvale-b",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5182",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5182
+    },
+    {
+      "name": "ashenvale-c",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5183",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5183
+    },
+    {
+      "name": "ashenvale-d",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5184",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5184
+    },
+    {
+      "name": "ashenvale-e",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5185",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5185
+    }
+  ]
+}

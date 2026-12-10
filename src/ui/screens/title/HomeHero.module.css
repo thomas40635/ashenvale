@@ -1,0 +1,293 @@
+/* Héros de l'accueil (HomeHero.tsx). Variables posées par le composant : --x (abscisse depuis le milieu du sol),
+   --back-y et --back-s (retrait d'un héros sans partie) ; --hold (0 à 1) pendant l'appui sur « Recommencer » (useHold). */
+.spot {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(var(--home-ground) - var(--home-label-h));
+  width: var(--home-hero);
+  margin-left: calc(var(--home-hero) / -2);
+}
+.alive {
+  z-index: 3;
+}
+.asleep {
+  z-index: 2;
+}
+.spot {
+  /* recul quand un autre héros ou l'arbre est survolé (TitleScreen.module.css, .ground) */
+  transition: filter var(--t-slow) linear;
+}
+.spot:hover,
+.spot:focus-within {
+  z-index: 5;
+}
+
+/* Le corps : en retrait pour un héros sans partie, à peine agrandi au survol ; l'origine est au sol */
+.body {
+  position: relative;
+  transform-origin: 50% calc(100% - var(--home-label-h));
+  transition:
+    transform var(--t-slow) var(--ease-out),
+    opacity var(--t-slow) linear;
+}
+.asleep .body {
+  transform: translateY(var(--back-y)) scale(var(--back-s));
+}
+.alive:hover .body,
+.alive:focus-within .body {
+  transform: scale(var(--home-zoom));
+}
+.asleep:hover .body,
+.asleep:focus-within .body {
+  transform: translateY(var(--back-y)) scale(calc(var(--back-s) * var(--home-zoom)));
+}
+
+/* Départ : le héros choisi s'avance, les autres s'effacent dans la brume */
+.chosen .body,
+.chosen:hover .body {
+  transform: translateY(10px) scale(1.07);
+}
+.gone .body {
+  opacity: 0;
+  transform: translateY(var(--back-y)) scale(var(--back-s));
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero:disabled {
+  cursor: default;
+}
+.hero:focus-visible {
+  outline: none;
+}
+.hero:focus-visible .name {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+  border-radius: var(--r-inner);
+}
+
+/* Silhouette : le bas du buste se perd dans la brume du sol */
+.figure {
+  display: block;
+  width: var(--home-hero);
+  height: var(--home-hero);
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-encre) 62%, transparent 97%);
+  mask-image: linear-gradient(to bottom, var(--c-encre) 62%, transparent 97%);
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--t-slow) linear,
+    filter var(--t-slow) linear;
+}
+
+/* En cours de partie : l'œil allumé, le héros respire ; l'appui sur « Recommencer » l'éteint peu à peu */
+.alive .art {
+  --art-accent: color-mix(in srgb, var(--c-accent) calc(100% - var(--hold, 0) * 100%), var(--home-eye-off));
+  opacity: calc(1 - var(--hold, 0) * (1 - var(--home-asleep)));
+  filter: grayscale(var(--hold, 0));
+  animation: breathe 3.6s ease-in-out infinite alternate;
+}
+.alive[data-holding='true'] .art {
+  transition: none;
+}
+
+/* Sans partie : estompé, l'œil éteint ; il s'éveille au survol */
+.asleep .art {
+  --art-accent: var(--home-eye-off);
+  opacity: var(--home-asleep);
+  filter: grayscale(1);
+}
+.asleep:hover .art,
+.asleep:focus-within .art,
+.chosen .art {
+  --art-accent: var(--c-accent);
+  opacity: var(--home-asleep-hover);
+  filter: grayscale(0.3);
+}
+.chosen .art {
+  opacity: 1;
+}
+
+@keyframes breathe {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(1.012);
+  }
+}
+
+/* Nom aux pieds, puis au survol ce que fait le clic et la spécialité */
+.name {
+  margin-top: calc(var(--sp-2) * -1);
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px var(--c-encre);
+  white-space: nowrap;
+  transition: color var(--t-med) linear;
+}
+.asleep .name {
+  color: var(--c-texte-clair-doux);
+}
+.asleep:hover .name,
+.asleep:focus-within .name {
+  color: var(--c-texte-clair);
+}
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  text-shadow: 0 1px 3px var(--c-encre);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--t-med) linear,
+    transform var(--t-med) var(--ease-out);
+}
+.spot:hover .hint,
+.hero:focus-visible .hint {
+  opacity: 1;
+  transform: none;
+}
+.action {
+  font-weight: var(--fw-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.alive .action {
+  color: var(--home-continue);
+}
+.title {
+  color: var(--c-texte-clair-doux);
+}
+
+/* État de la partie, au-dessus de la tête : le style des infobulles */
+.status {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--home-label-h) + var(--home-hero) - var(--sp-2));
+  z-index: 1;
+  width: max-content;
+  min-width: 150px;
+  margin-left: -75px;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-inner);
+  background: var(--c-encre);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 14%, transparent),
+    var(--shadow-card);
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: 1;
+}
+.statusHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.act {
+  font-weight: var(--fw-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  padding-right: var(--sp-1);
+}
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.star {
+  color: var(--c-cyan);
+}
+.hp {
+  flex: 1;
+  min-width: 96px;
+}
+
+/* « Recommencer » : la flèche à rebours, un anneau rouge se remplit pendant l'appui */
+.reset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--c-texte-clair-doux);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-fast) linear;
+}
+.reset:hover {
+  color: var(--c-texte-clair);
+}
+.reset:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 2px;
+}
+.resetIcon {
+  width: 13px;
+  height: 13px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 2;
+}
+.ringTrack {
+  stroke: color-mix(in srgb, var(--c-texte-clair) 18%, transparent);
+}
+.ringFill {
+  stroke: var(--c-rouge);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--hold, 0));
+}

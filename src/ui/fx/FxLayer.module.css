@@ -1,0 +1,201 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fx);
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Voile : vignette colorée très brève (hit, heal) ou plein crème (level) */
+.flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.flash[data-tone='hit'] {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    color-mix(in srgb, var(--c-accent) var(--fx-flash-hit), transparent) 100%
+  );
+}
+.flash[data-tone='heal'] {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    color-mix(in srgb, var(--c-cyan) var(--fx-flash-heal), transparent) 100%
+  );
+}
+.flash[data-tone='level'] {
+  background: color-mix(in srgb, var(--c-creme) var(--fx-flash-level), transparent);
+}
+
+/* Chiffres : tamponnés en graisse 900, contour d'encre et léger décalage de repérage */
+.floater {
+  --o: calc(var(--fx-stroke) * var(--fx-k, 1));
+  --no: calc(var(--o) * -1);
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+
+.num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--sp-1) * var(--fx-k, 1));
+  color: var(--c-creme);
+  font-family: var(--font-ui);
+  font-size: calc(var(--fx-fs-md) * var(--fx-k, 1));
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow:
+    var(--o) 0 0 var(--c-encre),
+    var(--no) 0 0 var(--c-encre),
+    0 var(--o) 0 var(--c-encre),
+    0 var(--no) 0 var(--c-encre),
+    calc(var(--o) * 0.7) calc(var(--o) * 0.7) 0 var(--c-encre),
+    calc(var(--no) * 0.7) calc(var(--o) * 0.7) 0 var(--c-encre),
+    calc(var(--o) * 0.7) calc(var(--no) * 0.7) 0 var(--c-encre),
+    calc(var(--no) * 0.7) calc(var(--no) * 0.7) 0 var(--c-encre),
+    calc(var(--o) * 1.6) calc(var(--o) * 1.6) 0 var(--c-encre);
+  will-change: transform, opacity;
+}
+
+.big {
+  font-size: calc(var(--fx-fs-lg) * var(--fx-k, 1));
+}
+
+.damage {
+  color: var(--c-creme);
+}
+.crit {
+  color: var(--c-accent);
+  font-size: calc(var(--fx-fs-xl) * var(--fx-k, 1));
+}
+.block {
+  color: var(--c-brume);
+}
+.heal {
+  color: var(--c-cyan);
+}
+.status {
+  color: var(--c-creme-2);
+}
+.xp {
+  color: var(--c-cyan);
+  letter-spacing: 0.01em;
+}
+.dodge {
+  color: var(--c-brume);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.08em;
+}
+.gold {
+  color: var(--c-or);
+}
+/* Refus d'un pouvoir : un mot bref et petit, corail clair, au-dessus de son bouton */
+.refus {
+  color: var(--c-rouge-3);
+  font-size: calc(var(--fx-fs-sm) * var(--fx-k, 1));
+  font-weight: var(--fw-title);
+  letter-spacing: 0.06em;
+}
+
+.badge {
+  align-self: flex-start;
+  color: var(--c-creme);
+  font-size: 0.42em;
+  letter-spacing: 0;
+}
+
+.blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1em;
+  align-self: flex-end;
+  color: var(--c-brume);
+  font-size: calc(var(--fx-fs-sm) * var(--fx-k, 1));
+}
+
+.icon {
+  font-size: 0.8em;
+  filter: drop-shadow(1.5px 0 0 var(--c-encre)) drop-shadow(-1.5px 0 0 var(--c-encre)) drop-shadow(0 1.5px 0 var(--c-encre))
+    drop-shadow(0 -1.5px 0 var(--c-encre));
+}
+
+/* Pastille d'altération : icône colorée et « +N » sur une pastille d'encre */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sp-1) * var(--fx-k, 1));
+  padding: calc(3px * var(--fx-k, 1)) calc(var(--sp-2) * var(--fx-k, 1));
+  border: calc(1.5px * var(--fx-k, 1)) solid var(--c-gris-1);
+  border-radius: var(--r-pill);
+  background: var(--c-encre);
+  color: var(--st, var(--c-texte-clair));
+  font-family: var(--font-ui);
+  font-size: calc(var(--fx-fs-sm) * var(--fx-k, 1));
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: calc(2px * var(--fx-k, 1)) calc(2px * var(--fx-k, 1)) 0 var(--c-encre);
+  will-change: transform, opacity;
+}
+.chip .icon {
+  font-size: 1.2em;
+  filter: none;
+}
+.chipN {
+  color: var(--c-texte-clair);
+}
+
+.st-force {
+  --st: var(--c-rouge-3);
+}
+.st-rage {
+  --st: var(--c-accent);
+}
+.st-marque {
+  --st: var(--c-rouge-3);
+}
+.st-saignement {
+  --st: var(--c-rouge);
+}
+.st-poison {
+  --st: var(--c-poison);
+}
+.st-brulure {
+  --st: var(--c-feu);
+}
+.st-gel {
+  --st: var(--c-glace);
+}
+.st-esquive {
+  --st: var(--c-brume);
+}
+.st-epines {
+  --st: var(--c-gris-3);
+}
+.st-entrave {
+  --st: var(--c-or);
+}
+/* Altérations des pouvoirs : la lame fantôme pâle, le mana gardé rouge comme les losanges, l'écho cyan */
+.st-fantome {
+  --st: var(--c-brume);
+}
+.st-reserve {
+  --st: var(--c-rouge-3);
+}
+.st-echo {
+  --st: var(--c-cyan);
+}

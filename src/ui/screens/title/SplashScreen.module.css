@@ -1,0 +1,89 @@
+/* Écran titre (SplashScreen.tsx) : le logo en grand, « Continuer » dessous ; le décor et la brume sont derrière
+   (MenuShell, Mist). */
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+/* Logo : même haut que celui de l'accueil (TitleScreen.module.css : .top) ; sa descente au milieu du ciel et son
+   échelle sont des transformations (splashLook.ts), pour qu'il monte se poser exactement à la place de l'autre. */
+.mast {
+  position: absolute;
+  top: var(--sp-7);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  line-height: 0;
+  pointer-events: none;
+}
+.logoBox {
+  display: block;
+}
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Continuer : centré, sous le décor, au-dessus de la brume du sol */
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--stage-h, 900px) * var(--splash-cta-at));
+  display: flex;
+  justify-content: center;
+}
+.foot[data-leaving] {
+  pointer-events: none;
+}
+
+/*
+  Au style des cartes, comme « Fin du tour » (CombatScreen.module.css : .endButton) : coins de carte, papier crème au
+  liseré d'encre fin, mouchetures et grain d'encre par-dessus ; papier et lettres passent au filtre tampon (UiDefs :
+  ui-stamp), comme une impression usée.
+*/
+.continue {
+  width: var(--splash-cta-w);
+  isolation: isolate;
+  border: none;
+  border-radius: var(--r-card);
+  background: transparent;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-display);
+  letter-spacing: 0.06em;
+}
+.continue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-encre) 80%, transparent);
+  filter: url(#ui-stamp);
+  transition: background-color var(--t-fast) linear;
+}
+.continue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background-color: var(--c-encre);
+  opacity: 0.22;
+  -webkit-mask-image: var(--tex-speckle), var(--tex-grain);
+  mask-image: var(--tex-speckle), var(--tex-grain);
+  -webkit-mask-size: var(--tex-speckle-size), var(--tex-grain-size);
+  mask-size: var(--tex-speckle-size), var(--tex-grain-size);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  pointer-events: none;
+}
+.continue > * {
+  filter: url(#ui-stamp);
+}

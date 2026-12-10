@@ -1,0 +1,66 @@
+/* Couleurs fournies par la surface parente (CardView), sinon valeurs pour fond clair. */
+.text {
+  display: block;
+  color: var(--card-fg, var(--c-texte));
+  font-weight: var(--fw-text);
+  line-height: 1.22;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  display: block;
+}
+
+/* Colonne d'icône à gauche : le texte qui passe à la ligne reste aligné sous son début (retrait suspendu). */
+.withIcons .line {
+  display: grid;
+  grid-template-columns: var(--card-glyph) minmax(0, 1fr);
+  column-gap: var(--card-glyph-gap);
+  align-items: start;
+}
+
+/* Case de la hauteur d'une rangée : l'icône se centre sur la première rangée de sa ligne. */
+.glyph {
+  display: grid;
+  place-items: center;
+  height: 1lh;
+}
+
+/* Petit glyphe à l'encre de la carte, un peu plus doux que le texte */
+.icon {
+  width: var(--card-glyph);
+  height: var(--card-glyph);
+  vertical-align: top;
+  opacity: var(--card-glyph-ink);
+}
+
+.words {
+  min-width: 0;
+}
+
+.num {
+  font-weight: var(--fw-label);
+}
+
+.up {
+  color: var(--card-up, var(--c-rouge-4));
+  font-weight: var(--fw-title);
+}
+
+.down {
+  color: var(--card-down, var(--c-texte-doux));
+  font-weight: var(--fw-label);
+}
+
+.kwAnchor {
+  display: inline;
+}
+
+.kw {
+  text-decoration: underline dotted;
+  text-decoration-thickness: max(1px, 0.09em);
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 70%, transparent);
+  cursor: help;
+}

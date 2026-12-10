@@ -1,0 +1,95 @@
+.pile {
+  --pw: 68px;
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-texte-clair);
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--r-card);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.pile:hover {
+  transform: translateY(-3px);
+}
+
+.pile:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 4px;
+}
+
+.stack {
+  position: relative;
+  display: block;
+  width: var(--pw);
+  aspect-ratio: var(--card-ratio);
+}
+
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--i) * 2px), calc(var(--i) * -2.5px)) rotate(calc(var(--i) * -1.5deg));
+}
+
+/* Pile face visible : tranches de carton sous la face, la face posée droite par-dessus */
+.sheet {
+  width: var(--pw);
+  aspect-ratio: var(--card-ratio);
+  border-radius: var(--r-card);
+  background: var(--c-creme-edge);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-encre) 80%, transparent),
+    var(--shadow-card);
+}
+
+.face {
+  display: block;
+  pointer-events: none;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--c-gris-1);
+  border-radius: var(--r-card);
+}
+
+.count {
+  position: absolute;
+  right: calc(var(--sp-2) * -1);
+  bottom: calc(var(--sp-2) * -1);
+  z-index: 1;
+  min-width: var(--sp-5);
+  height: var(--sp-5);
+  padding: 0 var(--sp-1);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--c-creme);
+  color: var(--c-encre);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.left .count {
+  right: auto;
+  left: calc(var(--sp-2) * -1);
+}
+
+.empty .count {
+  background: var(--c-table-3);
+  color: var(--c-texte-clair-doux);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pile:hover {
+    transform: none;
+  }
+}

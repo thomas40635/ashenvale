@@ -1,0 +1,123 @@
+/*
+  En haut à gauche du combat : deux blocs au style des infobulles (Tooltip.module.css : .layer), le lieu puis les
+  reliques. Ancré au coin haut gauche de la SURFACE (pas de la zone sûre), aux marges de la barre globale (--hud-top,
+  --hud-side) : son haut s'aligne sur celui des boutons, sa marge gauche répond à leur marge droite. La racine du
+  combat est la zone sûre (layout.ts) : le décalage de la zone sûre dans la surface (--safe-left, --safe-top,
+  Stage.tsx) se retire des marges. Les deux blocs prennent la largeur du plus large (le conteneur suit son contenu,
+  dans la limite de --combat-place-w).
+*/
+.topLeft {
+  position: absolute;
+  top: calc(var(--hud-top) - var(--safe-top, 0px));
+  left: calc(var(--hud-side) - var(--safe-left, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  width: max-content;
+  max-width: var(--combat-place-w);
+  color: var(--c-texte-clair);
+  /* Le panneau ne retient que ses blocs (bulles d'aide des ronds) : le vide autour laisse passer le pointeur. */
+  pointer-events: none;
+}
+
+/* Bloc : aplat d'encre, liseré clair et ombre des infobulles et du panneau du héros */
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-radius: var(--r-inner);
+  background: var(--c-encre);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 14%, transparent),
+    var(--shadow-card);
+  pointer-events: auto;
+  /* Le flash d'un déclenchement du lieu sans rang (CombatScreen : pop) grandit depuis le coin. */
+  transform-origin: 0 0;
+}
+
+/* Titre du bloc : le nom du lieu en capitales, ou « Reliques » en petites capitales à l'encre douce */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-2);
+  margin: 0;
+  font-weight: var(--fw-title);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.label {
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs-scene);
+  letter-spacing: 0.14em;
+}
+
+.name {
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
+}
+
+.block[data-tone='hostile'] .name {
+  color: var(--c-rouge-3);
+}
+.block[data-tone='favorable'] .name {
+  color: var(--c-cyan);
+}
+
+/* Ronds : effets du lieu et reliques, dessinés de la même façon (rond crème, liseré d'encre, ombre des cartes) */
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.token {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--combat-relic);
+  height: var(--combat-relic);
+  border-radius: 50%;
+  background: var(--c-creme);
+  box-shadow:
+    0 0 0 1px var(--c-encre),
+    var(--shadow-card);
+  color: var(--c-encre);
+  overflow: visible;
+}
+
+/* Effet du lieu : son icône d'effet à l'encre, à la place de l'illustration d'une relique */
+.glyph {
+  display: block;
+  width: calc(var(--combat-relic) * 0.6);
+  height: calc(var(--combat-relic) * 0.6);
+}
+
+.relicArt {
+  display: block;
+  width: calc(var(--combat-relic) - var(--sp-1));
+  height: calc(var(--combat-relic) - var(--sp-1));
+  border-radius: 50%;
+}
+
+.relicCount {
+  position: absolute;
+  right: calc(var(--sp-1) * -1.5);
+  bottom: calc(var(--sp-1) * -1.5);
+  padding: 1px var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--c-encre);
+  color: var(--c-texte-clair);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 22%, transparent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}

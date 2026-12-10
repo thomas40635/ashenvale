@@ -1,0 +1,38 @@
+.gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sm {
+  font-size: var(--fs-sm);
+}
+.md {
+  font-size: var(--fs-md);
+}
+.lg {
+  font-size: var(--fs-lg);
+}
+
+.coin {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--c-or);
+}
+
+/* Prix réduit : le ton 'up' des valeurs modifiées sur fond sombre */
+.deal {
+  color: var(--c-rouge-3);
+}
+
+.short {
+  color: var(--c-gris-2);
+}
+.short .coin {
+  color: var(--c-gris-1);
+}

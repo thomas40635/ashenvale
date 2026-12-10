@@ -1,0 +1,43 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-7);
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.nextAct {
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nextName {
+  color: var(--c-creme);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-title);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.heal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-4);
+  color: var(--c-texte-clair);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.heart {
+  color: var(--c-cyan);
+}

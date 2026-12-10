@@ -1,0 +1,14 @@
+/* Trésor (TreasureScreen.tsx), dans le cadre des rencontres (EncounterScene) : sous le coffre, sa carte face cachée
+   qui se retourne sur la relique, puis « Continuer ». */
+.relic {
+  display: flex;
+  justify-content: center;
+}
+
+/* Place de « Continuer » tenue avant l'ouverture : rien ne bouge quand il arrive. */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}

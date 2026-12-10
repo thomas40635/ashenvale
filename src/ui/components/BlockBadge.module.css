@@ -1,0 +1,74 @@
+.badge {
+  --bs: 30px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--bs);
+  height: var(--bs);
+  flex: none;
+  animation: appear var(--t-med) var(--ease-back);
+}
+
+.shield {
+  position: absolute;
+  inset: 0;
+  color: var(--c-armure);
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--c-encre) 60%, transparent));
+}
+
+.num {
+  position: relative;
+  margin-top: -6%;
+  color: var(--c-encre);
+  font-family: var(--font-ui);
+  font-size: calc(var(--bs) * 0.44);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.gain {
+  animation: gain var(--t-slow) var(--ease-out);
+}
+
+.loss {
+  animation: loss var(--t-med) var(--ease-out);
+}
+
+@keyframes appear {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gain {
+  0% {
+    transform: scale(1.4);
+    color: var(--c-cyan-3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes loss {
+  0% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .gain,
+  .loss {
+    animation: none;
+  }
+}

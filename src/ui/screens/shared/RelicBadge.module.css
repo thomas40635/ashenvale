@@ -1,0 +1,35 @@
+.static {
+  display: inline-flex;
+  border-radius: calc(var(--r-card) * 0.6);
+}
+
+/* Carré de papier au trait d'encre, comme la carte de relique ; rare : liseré de trame rouge ; boss : cyan et accent */
+.tile {
+  position: relative;
+  display: block;
+  width: var(--rb);
+  height: var(--rb);
+  border-radius: calc(var(--r-card) * 0.6);
+  background: var(--c-creme);
+  box-shadow:
+    0 0 0 1.5px var(--c-encre),
+    var(--shadow-card);
+  overflow: hidden;
+}
+.rare {
+  outline: 1.5px dotted var(--c-rouge);
+  outline-offset: 1.5px;
+}
+.boss {
+  background: var(--c-cyan);
+  box-shadow:
+    0 0 0 1.5px var(--c-encre),
+    0 0 0 3px var(--c-accent),
+    var(--shadow-card);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

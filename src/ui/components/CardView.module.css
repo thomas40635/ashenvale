@@ -1,0 +1,422 @@
+/*
+  Carte imprimée. Tout est en em : la taille de police racine suit l'échelle --k,
+  posée par cardSizeVars (--cw : largeur, --k : facteur par rapport à --card-w).
+*/
+.card {
+  --cw: var(--card-w);
+  --k: 1;
+  position: relative;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: var(--card-ratio);
+  font-family: var(--font-ui);
+  font-size: calc(var(--fs-sm) * var(--k));
+  perspective: calc(var(--cw) * 4);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  outline: none;
+}
+
+/* Surfaces : fond, encre, trait du cadre, losanges (--mark), valeurs augmentées (--card-up) */
+.creme {
+  --bg: var(--c-creme);
+  --card-fg: var(--c-texte);
+  --line: var(--c-encre);
+  --mark: var(--c-rouge);
+  --card-up: var(--c-rouge-4);
+  --grain: var(--c-encre);
+  --speck: var(--c-encre);
+  --edge: var(--c-encre);
+}
+.sombre {
+  --bg: var(--c-sombre);
+  --card-fg: var(--c-texte-clair);
+  --line: var(--c-gris-2);
+  --mark: var(--c-rouge);
+  --card-up: var(--c-rouge-3);
+  --grain: var(--c-encre);
+  --speck: var(--c-texte-clair);
+  --edge: var(--c-encre);
+}
+.rouge {
+  --bg: var(--c-rouge);
+  --card-fg: var(--c-encre);
+  --line: var(--c-encre);
+  --mark: var(--c-blanc);
+  --card-up: var(--c-blanc);
+  --grain: var(--c-encre);
+  --speck: var(--c-rouge-4);
+  --edge: var(--c-rouge-4);
+}
+.cyan {
+  --bg: var(--c-cyan);
+  --card-fg: var(--c-encre);
+  --line: var(--c-encre);
+  --mark: var(--c-rouge-4);
+  --card-up: var(--c-rouge-4);
+  --grain: var(--c-encre);
+  --speck: var(--c-cyan-3);
+  --edge: var(--c-cyan-3);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32em;
+  padding: 0.62em 0.62em 0.55em;
+  border-radius: calc(var(--r-card) * var(--k));
+  background-color: var(--bg);
+  color: var(--card-fg);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+    var(--shadow-card);
+  transform: translateY(var(--lift, 0%)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-origin: 50% 60%;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    box-shadow var(--t-med) var(--ease-out),
+    filter var(--t-med) var(--ease-out);
+  will-change: transform;
+}
+
+/* Mouchetures et grain de papier : masques de bruit colorés par jetons */
+.face::before,
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.face::before {
+  background-color: var(--speck);
+  opacity: 0.26;
+  -webkit-mask-image: var(--tex-speckle);
+  mask-image: var(--tex-speckle);
+  -webkit-mask-size: var(--tex-speckle-size);
+  mask-size: var(--tex-speckle-size);
+}
+.face::after {
+  background-color: var(--grain);
+  opacity: 0.2;
+  -webkit-mask-image: var(--tex-grain);
+  mask-image: var(--tex-grain);
+  -webkit-mask-size: var(--tex-grain-size);
+  mask-size: var(--tex-grain-size);
+}
+
+/* Légendaire : trame de points cyan, dense en bas, et fine bordure d'accent */
+.dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--c-cyan-2) 0 32%, transparent 38%);
+  background-size: 0.42em 0.42em;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 8%, var(--c-encre) 92%);
+  mask-image: linear-gradient(to bottom, transparent 8%, var(--c-encre) 92%);
+}
+.accentBorder {
+  position: absolute;
+  inset: 0.24em;
+  z-index: 3;
+  border: max(1px, calc(1px * var(--k))) solid var(--c-accent);
+  border-radius: calc(var(--r-inner) * var(--k));
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.3em;
+  min-height: 1em;
+}
+
+/* Ancre de l'infobulle du titre (type et rareté) : se resserre comme le titre */
+.titleAnchor {
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(var(--ts, 1.06) * 1em);
+  font-weight: var(--fw-title);
+  line-height: 1.06;
+  margin-top: -0.1em;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.plus {
+  margin-left: 0.08em;
+  color: var(--mark);
+}
+
+.rule {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: max(1px, calc(1.5px * var(--k)));
+  margin-top: -0.12em;
+  background: var(--mark);
+}
+
+.glyphAnchor {
+  flex: none;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: var(--c-encre);
+  color: var(--el, var(--c-gris-3));
+  font-size: 0.9em;
+}
+.glyph svg {
+  width: 0.86em;
+  height: 0.86em;
+}
+.el-physique {
+  --el: var(--c-gris-3);
+}
+.el-feu {
+  --el: var(--c-feu);
+}
+.el-glace {
+  --el: var(--c-glace);
+}
+.el-foudre {
+  --el: var(--c-foudre);
+}
+.el-poison {
+  --el: var(--c-poison);
+}
+.el-arcane {
+  --el: var(--c-arcane);
+}
+
+/* Coût : losanges rouges au trait, pleins si payables */
+.cost {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  height: 0.95em;
+  margin-top: -0.1em;
+}
+.diamond {
+  width: 0.68em;
+  height: 0.95em;
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.filled {
+  fill: var(--mark);
+}
+.costNum {
+  font-size: 0.85em;
+  font-weight: var(--fw-title);
+  color: var(--mark);
+  line-height: 1;
+}
+/* Coût réduit : losanges vifs ; coût augmenté : losanges en pointillé */
+.costDown .diamond {
+  stroke: var(--card-up);
+  filter: drop-shadow(0 0 0.12em var(--card-up));
+}
+.costDown .filled {
+  fill: var(--card-up);
+}
+.costUp .diamond {
+  stroke-dasharray: 1.6 1.2;
+}
+
+/* Rare : liseré de trame (points de la couleur des losanges) autour du cadre d'illustration */
+.rare .frame {
+  outline: calc(var(--card-rare-dot) * var(--k)) dotted var(--mark);
+  outline-offset: calc(var(--card-rare-gap) * var(--k));
+}
+
+/* Illustration dans un cadre au trait fin */
+.frame {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: max(1px, calc(1px * var(--k))) solid var(--line);
+  border-radius: calc(var(--r-inner) * var(--k));
+  background: var(--art-bg);
+  overflow: hidden;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Visuel peint (fond noir) : posé presque entier dans le cadre, plus large que haut, sur l'encre. Il déborde un peu en
+   haut et en bas (marges noires du visuel) et ses bords gauche et droit se fondent dans l'encre, sans bande ni coupure. */
+.paintedFrame {
+  background: var(--c-encre);
+}
+.painted {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 118%;
+  aspect-ratio: 760 / 963;
+  translate: -50% -50%;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+
+/* Coup de chance : un trèfle à l'encre sur une pastille cyan, dans le coin haut gauche de l'illustration (le côté
+   qui reste visible dans l'éventail de la main). Son ancre porte l'infobulle (ce que le coup de chance a donné). */
+.cloverAnchor {
+  position: absolute;
+  top: 0.22em;
+  left: 0.22em;
+  cursor: help;
+}
+.clover {
+  display: grid;
+  place-items: center;
+  width: var(--lucky-mark);
+  height: var(--lucky-mark);
+  border-radius: 50%;
+  background: var(--c-cyan);
+  color: var(--c-encre);
+  box-shadow: 0 0 0 max(1px, calc(1.5px * var(--k))) var(--c-encre);
+}
+.clover svg {
+  width: 72%;
+  height: 72%;
+}
+
+/* À l'arrivée de la carte, un bref éclat cyan autour d'elle */
+.lucky .face {
+  animation: lucky var(--lucky-flash) var(--ease-out);
+}
+
+@keyframes lucky {
+  0% {
+    box-shadow:
+      0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--c-cyan) 0%, transparent);
+  }
+  35% {
+    box-shadow:
+      0 0 0 max(2px, calc(2px * var(--k))) var(--c-cyan),
+      0 0 var(--lucky-glow) calc(var(--lucky-glow) * 0.4) color-mix(in srgb, var(--c-cyan) 75%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+      var(--shadow-card);
+  }
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-height: 2.45em;
+  font-size: 1em;
+}
+
+.gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    color-mix(in srgb, var(--c-blanc) 26%, transparent),
+    transparent 58%
+  );
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+/* États */
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover .face,
+.interactive:focus-visible .face {
+  --lift: -7%;
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+    var(--shadow-lift);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-med) var(--ease-out),
+    filter var(--t-med) var(--ease-out);
+}
+.interactive:hover .gloss {
+  opacity: 1;
+}
+
+.card:focus-visible .face {
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) var(--c-cyan),
+    var(--shadow-lift);
+}
+
+.selected .face {
+  --lift: -9%;
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) var(--c-blanc),
+    var(--shadow-lift);
+}
+.selected.interactive:hover .face {
+  --lift: -10%;
+}
+
+.dimmed .face {
+  filter: saturate(0.3) brightness(0.6);
+}
+.dimmed.interactive {
+  cursor: not-allowed;
+}
+.dimmed.interactive:hover .face {
+  --lift: -2%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transform: translateY(var(--lift, 0%));
+    transition: box-shadow var(--t-fast) linear, filter var(--t-fast) linear;
+  }
+  .lucky .face {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduced']) .face {
+  transform: translateY(var(--lift, 0%));
+}
+/* Animations réduites : le trèfle seul, fixe */
+:global(html[data-motion='reduced']) .lucky .face {
+  animation: none;
+}

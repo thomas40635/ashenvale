@@ -1,0 +1,491 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  /* Rendue devant la brume : seuls les nœuds et le HUD prennent les gestes */
+  pointer-events: none;
+}
+.hud {
+  display: contents;
+  pointer-events: auto;
+}
+
+/* Titre d'acte : ancré au coin haut gauche de la surface, aux marges des bords (comme la barre globale) */
+.act {
+  position: absolute;
+  top: var(--hud-top);
+  left: var(--hud-side);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.actTitle {
+  text-align: left;
+  transform-origin: 0 60%;
+}
+.actName {
+  margin: 0;
+  padding-left: var(--sp-1);
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* La feuille tenue devant les yeux : la perspective vient d'en bas (les mains), la feuille bascule autour de son centre */
+.lift {
+  perspective: 1600px;
+  perspective-origin: 50% 100%;
+  pointer-events: none;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.fit {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--map-sheet-scale));
+  transform-origin: 50% 50%;
+}
+/* Les mains qui tiennent la feuille : elle respire à peine */
+.sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+  animation: sway 9s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(1px, -2.5px) rotate(0.18deg);
+  }
+  65% {
+    transform: translate(-1.5px, 1px) rotate(-0.14deg);
+  }
+}
+
+/* Papier : la feuille et son ombre portée sur la route */
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 30px color-mix(in srgb, var(--c-encre) 72%, transparent))
+    drop-shadow(0 3px 4px color-mix(in srgb, var(--c-encre) 40%, transparent));
+}
+.paperFill {
+  fill: var(--map-paper);
+}
+.stainFill {
+  fill: color-mix(in srgb, var(--map-paper-edge) 70%, var(--map-ink));
+  opacity: 0.17;
+}
+.grainFill {
+  fill: var(--map-ink);
+  opacity: 0.14;
+}
+.rimDots {
+  opacity: 0.2;
+}
+.dot {
+  fill: var(--map-ink);
+}
+.stopClear {
+  stop-color: var(--map-paper-edge);
+  stop-opacity: 0;
+}
+.stopEdge {
+  stop-color: color-mix(in srgb, var(--map-paper-edge) 80%, var(--map-ink));
+  stop-opacity: 1;
+}
+.stopOff {
+  stop-color: var(--c-encre);
+}
+.stopOn {
+  stop-color: var(--c-blanc);
+}
+.stopShade {
+  stop-color: var(--map-ink);
+  stop-opacity: 0.1;
+}
+.stopLight {
+  stop-color: var(--map-paper-light);
+  stop-opacity: 0.8;
+}
+.stopClearLight {
+  stop-color: var(--map-paper-light);
+  stop-opacity: 0;
+}
+.crease {
+  stroke: var(--map-ink);
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+}
+
+/* Décor griffonné à l'encre pâle */
+.scenery {
+  fill: none;
+  stroke: var(--map-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.34;
+}
+.hatch {
+  stroke-width: 1.1;
+}
+.fill {
+  fill: var(--map-ink);
+}
+
+/* Rose des vents */
+.compass {
+  opacity: 0.74;
+}
+.compassRing {
+  fill: none;
+  stroke: var(--map-ink);
+  stroke-width: 1.2;
+}
+.compassTick {
+  stroke: var(--map-ink);
+  stroke-width: 1;
+}
+.compassInk {
+  fill: var(--map-ink);
+}
+.compassHollow {
+  fill: var(--map-paper-light);
+  stroke: var(--map-ink);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.compassNorth {
+  fill: var(--map-red);
+}
+.compassN {
+  fill: var(--map-red);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: var(--fw-title);
+  text-anchor: middle;
+}
+
+/* Chemins à l'encre : sentiers en pointillé, chemin parcouru plein, routes ouvertes en tirets rouges qui avancent */
+.edges,
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.marks {
+  z-index: 4;
+}
+.edge {
+  fill: none;
+  stroke-linecap: round;
+}
+.edge-idle {
+  stroke: color-mix(in srgb, var(--map-ink) 55%, transparent);
+  stroke-width: 2.4;
+  stroke-dasharray: 0.5 7.5;
+}
+.edge-taken {
+  stroke: var(--map-ink);
+  stroke-width: 3.4;
+  opacity: 0.88;
+}
+.edge-open {
+  stroke: var(--map-red);
+  stroke-width: 2.8;
+  stroke-dasharray: 9 7;
+  animation: march calc(var(--t-slow) * 3) linear infinite;
+}
+
+/* Destination choisie : la route tracée et le cercle de plume, à l'encre rouge */
+.trail {
+  fill: none;
+  stroke: var(--map-red);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+.circle {
+  fill: none;
+  stroke: var(--map-red);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+/* Nœuds */
+.node {
+  position: absolute;
+  z-index: 2;
+  /* Ancre de taille nulle : le flex centre l'enfant qui déborde des deux côtés (une grille l'alignerait en haut à gauche). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+}
+.node > * {
+  flex: none;
+  /* L'ancre d'infobulle se borne à 100 % du parent, ici de largeur nulle. */
+  max-width: none;
+}
+
+.pip {
+  --pip: var(--map-pip);
+  --pip-bg: var(--map-paper-light);
+  --pip-fg: color-mix(in srgb, var(--map-ink) 78%, transparent);
+  --pip-bd: color-mix(in srgb, var(--map-ink) 72%, transparent);
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--pip);
+  height: var(--pip);
+  padding: 0;
+  border: 1.75px solid var(--pip-bd);
+  border-radius: 50%;
+  background: var(--pip-bg);
+  color: var(--pip-fg);
+  font-size: calc(var(--pip) * 0.46);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) linear,
+    box-shadow var(--t-med) var(--ease-out);
+}
+.icon {
+  width: 1em;
+  height: 1em;
+}
+
+.elite {
+  --pip: var(--map-pip-elite);
+  --pip-fg: var(--c-rouge-2);
+  --pip-bd: var(--c-rouge-2);
+}
+.tresor {
+  --pip-fg: color-mix(in srgb, var(--c-or) 55%, var(--map-ink));
+}
+
+/* Disponible : pastille d'encre pleine qui pulse en rouge ; un vrai bouton */
+.available {
+  --pip-bg: var(--map-ink);
+  --pip-fg: var(--map-paper-light);
+  --pip-bd: var(--map-ink);
+  cursor: pointer;
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--map-ink) 22%, transparent);
+}
+.available.elite {
+  --pip-bg: var(--c-rouge);
+  --pip-bd: var(--c-rouge-2);
+}
+.available::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--map-red);
+  opacity: 0;
+  animation: pulse calc(var(--t-slow) * 3.4) var(--ease-out) infinite;
+  pointer-events: none;
+}
+.available:hover {
+  transform: scale(1.12);
+}
+.available:focus-visible {
+  outline: 2px solid var(--c-cyan-2);
+  outline-offset: 4px;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+/* Visité : pastille estompée d'encre ; position courante : l'œil, sur une pastille claire bien cerclée */
+.visited {
+  --pip-bg: color-mix(in srgb, var(--map-ink) 16%, var(--map-paper));
+  --pip-fg: var(--map-ink);
+  --pip-bd: var(--map-ink);
+}
+.current {
+  --pip-bg: var(--map-paper-light);
+  --pip-bd: var(--map-ink);
+  border-width: 2.5px;
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--map-ink) 22%, transparent);
+}
+.missed {
+  opacity: 0.4;
+}
+
+/* Destination choisie : son nœud se soulève un peu sous le cercle */
+.chosen .pip,
+.chosen .boss {
+  transform: scale(1.12);
+}
+.chosen .available::after,
+.chosen .bossWrap::after {
+  animation: none;
+}
+
+/* Position courante : l'œil de la marque (src/ui/art/BrandEye.tsx) */
+.eyeMark {
+  width: 1.5em;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/*
+  Boss, étape finale de l'acte : un médaillon rond, plus grand que les étapes. Son illustration sur le fond de sa
+  carte, un filet d'encre, un liseré de papier puis un anneau rouge (diamètre --map-boss-ring), et une couronne de
+  rayons d'encre autour (--map-boss-rays), comme le soleil rouge de la marque.
+*/
+.bossNode {
+  z-index: 3;
+}
+.bossWrap {
+  --boss-bg: var(--c-sombre);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--map-boss-rays);
+  height: var(--map-boss-rays);
+}
+.bossWrap[data-palette='creme'] {
+  --boss-bg: var(--c-creme);
+}
+.bossWrap[data-palette='rouge'] {
+  --boss-bg: var(--c-rouge);
+}
+.bossWrap[data-palette='cyan'] {
+  --boss-bg: var(--c-cyan);
+}
+.bossRays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -1.6deg, var(--map-ink) 0deg 3.2deg, transparent 3.2deg 15deg);
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    transparent calc(var(--map-boss-ring) / 2 + 3px),
+    var(--c-encre) calc(var(--map-boss-ring) / 2 + 4px),
+    var(--c-encre) calc(100% - 1px),
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent calc(var(--map-boss-ring) / 2 + 3px),
+    var(--c-encre) calc(var(--map-boss-ring) / 2 + 4px),
+    var(--c-encre) calc(100% - 1px),
+    transparent 100%
+  );
+  opacity: 0.78;
+  pointer-events: none;
+}
+.boss {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--map-pip-boss);
+  height: var(--map-pip-boss);
+  padding: 0;
+  border: 2.5px solid var(--map-ink);
+  border-radius: 50%;
+  background: var(--boss-bg);
+  color: var(--map-ink);
+  font-size: calc(var(--map-pip-boss) * 0.4);
+  overflow: hidden;
+  /* Liseré de papier, puis l'anneau rouge : (--map-boss-ring − --map-pip-boss) / 2 = 5 + 3 px */
+  box-shadow:
+    0 0 0 5px var(--map-paper),
+    0 0 0 8px var(--map-red);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    filter var(--t-med) linear;
+}
+.bossArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bossWrap.available .boss {
+  cursor: pointer;
+}
+.bossWrap.available .boss:hover {
+  transform: scale(1.06);
+}
+.bossWrap.available .boss:focus-visible {
+  outline: 2px solid var(--c-cyan-2);
+  outline-offset: 12px;
+}
+.bossWrap.available::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--map-boss-ring);
+  height: var(--map-boss-ring);
+  margin: calc(var(--map-boss-ring) / -2) 0 0 calc(var(--map-boss-ring) / -2);
+  border-radius: 50%;
+  border: 2px solid var(--map-red);
+  opacity: 0;
+  animation: pulse calc(var(--t-slow) * 3.4) var(--ease-out) infinite;
+  pointer-events: none;
+}
+.bossWrap.ahead .boss,
+.bossWrap.missed .boss {
+  filter: saturate(0.6) brightness(0.94);
+}
+.bossWrap .eyeMark {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-1);
+  width: var(--map-eye-boss);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .available::after,
+  .bossWrap.available::after,
+  .edge-open {
+    animation: none;
+  }
+  .available:hover,
+  .bossWrap.available .boss:hover {
+    transform: none;
+  }
+}
+:global(html[data-motion='reduced']) .sway,
+:global(html[data-motion='reduced']) .available::after,
+:global(html[data-motion='reduced']) .bossWrap.available::after,
+:global(html[data-motion='reduced']) .edge-open {
+  animation: none;
+}

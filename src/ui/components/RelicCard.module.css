@@ -1,0 +1,27 @@
+/*
+  Carte de relique : la face des cartes jouables (CardView.module.css), au format carré. Le côté du carré est la
+  largeur de la carte (--cw) ; tout le reste suit l'échelle --k, comme une carte jouable. Les sélecteurs sont doublés
+  pour passer devant ceux de la carte jouable, quel que soit l'ordre des feuilles.
+*/
+.relic.relic {
+  --card-ratio: 1 / 1;
+  aspect-ratio: 1 / 1;
+}
+
+/* Le titre ne se laisse jamais recouvrir par l'illustration */
+.head.head {
+  flex: none;
+}
+
+/* Pas de ligne de coût. L'illustration garde un bon tiers de la carte, même sous un effet de trois lignes. */
+.frame.frame {
+  flex: 1 1 auto;
+  min-height: 42%;
+}
+
+/* Effet presque à la taille de celui des cartes jouables (trois lignes au plus) ; pas de hauteur réservée,
+   l'illustration prend le reste */
+.text.text {
+  min-height: 0;
+  font-size: 0.94em;
+}

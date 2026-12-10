@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ashenvale : l'œil du logo (src/ui/art/BrandEye.tsx). Couleurs de tokens.css : table, rouge-2, encre, crème. -->
+  <rect width="64" height="64" rx="14" fill="#1c1a1f"/>
+  <path fill="#ebe6dc" d="M16.61 21.3Q17 14.33 10.14 13.03Q9.75 19.99 16.61 21.3ZM32 18Q36.6 11 32 4Q27.4 11 32 18ZM47.39 21.3Q54.25 19.99 53.86 13.03Q47 14.33 47.39 21.3Z"/>
+  <path fill="#c8433a" d="M7 41Q32 19.5 57 41Q32 62.5 7 41Z"/>
+  <path fill="#1d1b20" d="M32 31L35.25 41L32 51L28.75 41Z"/>
+</svg>
+

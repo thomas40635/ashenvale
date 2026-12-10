@@ -1,0 +1,89 @@
+.anchor {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.focusable {
+  border-radius: var(--r-inner);
+  cursor: help;
+}
+
+.focusable:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 2px;
+}
+
+/*
+  Bulle unique partagée par toutes les infobulles (voir tipLayer.ts). Elle paraît en montant de 4 px depuis son ancre,
+  avec un fondu bref, et repart de même. D'une info à l'autre, elle glisse jusqu'à la nouvelle ancre en prenant sa
+  taille (classe gliding), pendant que son contenu passe de l'ancien au nouveau.
+*/
+.layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-tooltip);
+  overflow: hidden;
+  border-radius: var(--r-inner);
+  background: var(--c-encre);
+  color: var(--c-texte-clair);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-texte-clair) 14%, transparent),
+    var(--shadow-card);
+  font-family: var(--font-ui);
+  font-size: var(--tip-fs);
+  font-weight: var(--fw-text);
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.gliding {
+  --tip-glide: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    left var(--tip-glide),
+    top var(--tip-glide),
+    width var(--tip-glide),
+    height var(--tip-glide);
+}
+
+/* Contenu d'une infobulle : il garde sa taille finale pendant que la bulle glisse et s'ajuste autour */
+.slot {
+  display: block;
+  width: max-content;
+  max-width: calc(var(--tip-w) * var(--tip-s));
+  padding: calc(var(--sp-2) * var(--tip-s)) calc(var(--sp-3) * var(--tip-s));
+}
+
+/* Contenu qu'on quitte, qui s'efface sous le nouveau */
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.title {
+  display: block;
+  margin-bottom: 0.2em;
+  font-weight: var(--fw-title);
+  font-size: 1em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: block;
+  color: var(--c-texte-clair-doux);
+}
+
+/* Plusieurs définitions dans la même bulle */
+.item {
+  display: block;
+}
+.item + .item {
+  margin-top: 0.6em;
+}

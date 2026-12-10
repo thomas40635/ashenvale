@@ -1,0 +1,77 @@
+.table {
+  --amb: var(--amb-neutre);
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background-color: var(--c-table);
+  color: var(--c-texte-clair);
+  font-family: var(--font-ui);
+}
+
+.foret {
+  --amb: var(--amb-foret);
+}
+.ruines {
+  --amb: var(--amb-ruines);
+}
+.bibliotheque {
+  --amb: var(--amb-bibliotheque);
+}
+.volcan {
+  --amb: var(--amb-volcan);
+}
+.caverne {
+  --amb: var(--amb-caverne);
+}
+.marais {
+  --amb: var(--amb-marais);
+}
+.cimetiere {
+  --amb: var(--amb-cimetiere);
+}
+.citadelle {
+  --amb: var(--amb-citadelle);
+}
+
+.base,
+.tint,
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Lumière au centre, vignettage sur les bords */
+.base {
+  background:
+    radial-gradient(120% 90% at 50% 38%, transparent 40%, color-mix(in srgb, var(--c-encre) 85%, transparent) 100%),
+    radial-gradient(80% 60% at 50% 42%, var(--c-table-2), var(--c-table) 70%);
+}
+
+/* Teinte d'ambiance : très légère, transition douce entre deux lieux */
+.tint {
+  background-color: var(--amb);
+  opacity: var(--amb-strength);
+  -webkit-mask-image: radial-gradient(90% 70% at 50% 35%, var(--c-encre), transparent 85%);
+  mask-image: radial-gradient(90% 70% at 50% 35%, var(--c-encre), transparent 85%);
+  transition: background-color var(--t-slow) linear;
+}
+.neutre .tint {
+  opacity: 0;
+}
+
+/* Grain de feutre et mouchetures */
+.grain {
+  background-color: var(--c-texte-clair);
+  opacity: 0.045;
+  -webkit-mask-image: var(--tex-grain), var(--tex-speckle);
+  mask-image: var(--tex-grain), var(--tex-speckle);
+  -webkit-mask-size: var(--tex-grain-size), var(--tex-speckle-size);
+  mask-size: var(--tex-grain-size), var(--tex-speckle-size);
+}
+
+.content {
+  position: relative;
+  min-height: 100dvh;
+}

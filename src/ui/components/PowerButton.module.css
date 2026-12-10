@@ -1,0 +1,461 @@
+/*
+  Bouton d'un pouvoir du héros : une carte imprimée (largeur --cw, échelle --k : cardSizeVars ; défaut --power-card-w),
+  comme celles de la main. Prêt : papier crème, nom, coût en losanges rouges, glyphe crème dans un cadre d'encre.
+  Utilisé : la même carte imprimée en sombre la recouvre du haut vers le bas (nom et glyphe gris) ; dans son cadre, la
+  crème remonte d'un cran par tour (--fill : 0 tout juste utilisé, 1 prêt ; --n graduations), sous le grand chiffre
+  des tours restants. Verrouillé : carte en pointillé. Jetons --power-* (tokens.css).
+*/
+.anchor {
+  display: inline-flex;
+  flex: none;
+}
+
+.button {
+  --cw: var(--power-card-w);
+  --k: var(--power-card-k);
+  --fill: 1;
+  --n: 1;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: var(--card-ratio);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--r-card) * var(--k));
+  background: none;
+  font-family: var(--font-ui);
+  font-size: calc(var(--fs-sm) * var(--k));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    filter var(--t-med) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--c-encre) 80%, transparent),
+    var(--shadow-card);
+  transition:
+    box-shadow var(--t-med) var(--ease-out),
+    filter var(--t-med) var(--ease-out);
+}
+
+/* Face imprimée : papier crème, encre, cadre d'encre où le glyphe se détache en crème */
+.face {
+  --bg: var(--c-creme);
+  --fg: var(--c-texte);
+  --line: var(--c-encre);
+  --frame: var(--c-encre);
+  --glyph: var(--c-creme);
+  --speck: var(--c-encre);
+  position: absolute;
+  inset: 0;
+  /* Chaque face empile ses propres couches : l'encre recouvre toute la face crème, papier, nom et glyphe compris */
+  z-index: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32em;
+  padding: 0.62em 0.62em 0.55em;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* Mouchetures et grain de papier, comme les cartes de la main */
+.face::before,
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.face::before {
+  background-color: var(--speck);
+  opacity: 0.26;
+  -webkit-mask-image: var(--tex-speckle);
+  mask-image: var(--tex-speckle);
+  -webkit-mask-size: var(--tex-speckle-size);
+  mask-size: var(--tex-speckle-size);
+}
+.face::after {
+  background-color: var(--c-encre);
+  opacity: 0.2;
+  -webkit-mask-image: var(--tex-grain);
+  mask-image: var(--tex-grain);
+  -webkit-mask-size: var(--tex-grain-size);
+  mask-size: var(--tex-grain-size);
+}
+
+/* La carte imprimée en sombre, nom et glyphe gris : à l'usage, l'encre la recouvre du haut vers le bas ; au retour,
+   elle se retire vers le haut */
+.ink {
+  --bg: var(--c-sombre);
+  --fg: var(--c-gris-2);
+  --line: var(--c-gris-1);
+  --frame: var(--c-encre);
+  --glyph: var(--c-gris-2);
+  --speck: var(--c-texte-clair);
+  z-index: 1;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path var(--t-slow) var(--ease-out);
+}
+.cooldown .ink {
+  clip-path: inset(0);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 1.2em;
+  font-weight: var(--fw-title);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Coût : losanges rouges au trait, pleins si payables ; la rangée garde sa hauteur sans losange (gratuit, délai) */
+.cost {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  flex: none;
+  height: 1.1em;
+  margin-top: -0.1em;
+}
+.diamond {
+  width: 0.8em;
+  height: 1.1em;
+  fill: none;
+  stroke: var(--c-rouge);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.filled {
+  fill: var(--c-rouge);
+}
+
+/* Cadre d'encre, trame de points à peine visible, le glyphe au centre */
+.frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: max(1px, calc(1px * var(--k))) solid var(--line);
+  border-radius: calc(var(--r-inner) * var(--k));
+  background-color: var(--frame);
+  overflow: hidden;
+}
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--glyph) 0 28%, transparent 34%);
+  background-size: 0.42em 0.42em;
+  opacity: 0.1;
+}
+
+/* Illustration du pouvoir, au ton du héros : elle remplit le cadre, comme celle d'une carte */
+.artFrame {
+  background-color: var(--art-bg);
+}
+.artFrame::before {
+  display: none;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Visuel peint : la carte déborde du carré de l'illustration pour remplir tout le cadre, sans bande au ton du héros */
+.paintedArt {
+  overflow: visible;
+}
+/* Utilisé : l'illustration passe en gris, éteinte */
+.ink .art {
+  filter: grayscale(1) brightness(var(--power-wait-art));
+}
+
+.glyph {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--cw) * var(--power-glyph));
+  height: calc(var(--cw) * var(--power-glyph));
+  color: var(--glyph);
+}
+
+/* Survol, focus, ciblage : la carte se soulève */
+.button:hover {
+  transform: translateY(calc(var(--power-lift) * -1));
+}
+.button:hover .card {
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--c-encre) 80%, transparent),
+    var(--shadow-lift);
+}
+.button:active {
+  transform: translateY(0) scale(0.97);
+}
+.button:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+
+/* Ciblage depuis ce bouton : liseré blanc, comme une carte choisie */
+.armed {
+  transform: translateY(calc(var(--power-lift) * -1));
+}
+.armed .card,
+.armed:hover .card {
+  box-shadow:
+    0 0 0 var(--power-ring) var(--c-blanc),
+    var(--shadow-lift);
+}
+
+/* Prêt mais bloqué (mana, aucune prise) : éteint comme une carte injouable */
+.blocked {
+  cursor: not-allowed;
+}
+.blocked .card {
+  filter: saturate(0.3) brightness(0.6);
+}
+.blocked:hover {
+  transform: translateY(calc(var(--power-lift) * -0.4));
+}
+
+/* Délai en cours : dans le cadre, la crème qui remonte d'un cran par tour, une graduation par tour sur ses deux bords,
+   le grand chiffre des tours restants au centre */
+.cooldown {
+  cursor: not-allowed;
+}
+.cooldown:hover {
+  transform: none;
+}
+
+/* Crème qui remonte : un lavis clair sur l'illustration éteinte, bord haut en trame de points */
+.refill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: calc(var(--fill) * 100%);
+  background-color: color-mix(in srgb, var(--c-creme) var(--power-refill), transparent);
+  transition: height var(--t-slow) var(--ease-out);
+}
+.refill::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0.5em;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--c-creme) 55%, transparent) 0 30%, transparent 36%);
+  background-size: 0.36em 0.36em;
+  -webkit-mask-image: linear-gradient(to top, var(--c-encre), transparent);
+  mask-image: linear-gradient(to top, var(--c-encre), transparent);
+}
+
+.ticks {
+  --tick-step: calc(100% / var(--n));
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+        to top,
+        transparent 0 calc(var(--tick-step) - 1px),
+        var(--c-gris-3) calc(var(--tick-step) - 1px) var(--tick-step)
+      )
+      left / var(--power-tick) 100% no-repeat,
+    repeating-linear-gradient(
+        to top,
+        transparent 0 calc(var(--tick-step) - 1px),
+        var(--c-gris-3) calc(var(--tick-step) - 1px) var(--tick-step)
+      )
+      right / var(--power-tick) 100% no-repeat;
+}
+
+.wait {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: var(--c-creme);
+  font-size: var(--fs-power-wait);
+  font-weight: var(--fw-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  /* Détaché du glyphe gris par une ombre d'encre nette, sans liseré */
+  text-shadow: 0 0.04em 0.12em var(--c-encre);
+}
+/* Retour, une fois l'encre presque retirée : la carte rebondit (bounceA et bounceB sont identiques, alternées pour
+   rejouer l'animation à chaque retour) et un reflet blanc la traverse en biais */
+.bounceA {
+  animation: bounceA var(--power-bounce) var(--ease-back) var(--t-med) both;
+}
+.bounceB {
+  animation: bounceB var(--power-bounce) var(--ease-back) var(--t-med) both;
+}
+
+@keyframes bounceA {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(var(--power-bounce-scale));
+  }
+  70% {
+    transform: scale(var(--power-bounce-settle));
+  }
+}
+@keyframes bounceB {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(var(--power-bounce-scale));
+  }
+  70% {
+    transform: scale(var(--power-bounce-settle));
+  }
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--c-blanc) 70%, transparent) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: shine var(--power-shine) var(--ease-out) var(--t-med) forwards;
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Retour : un anneau cyan s'élargit autour de la carte et s'efface */
+.flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: ready var(--power-flash) var(--ease-out) forwards;
+}
+
+@keyframes ready {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-cyan) 90%, transparent);
+    background-color: color-mix(in srgb, var(--c-blanc) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 var(--power-flash-spread) transparent;
+    background-color: transparent;
+  }
+}
+
+/* Emplacement verrouillé : une carte en pointillé, sans rien dedans */
+.locked {
+  --cw: var(--power-card-w);
+  --k: var(--power-card-k);
+  display: inline-block;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: var(--card-ratio);
+  border: var(--power-ring) dashed var(--c-gris-2);
+  border-radius: calc(var(--r-card) * var(--k));
+}
+
+.locked:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+
+/* Infobulle : texte de l'effet à l'encre claire, délai et raccourci en petit, motif d'un blocage en corail */
+.tipText {
+  --card-fg: var(--c-texte-clair);
+  --card-up: var(--c-rouge-3);
+  --card-down: var(--c-texte-clair-doux);
+  display: block;
+  margin-top: var(--gap-tight);
+}
+
+.tipFoot {
+  display: block;
+  margin-top: var(--sp-1);
+  color: var(--c-texte-clair-doux);
+}
+
+.tipNote {
+  display: block;
+  margin-top: var(--gap-tight);
+  color: var(--c-rouge-3);
+  font-weight: var(--fw-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:hover,
+  .button:active,
+  .armed {
+    transform: none;
+    transition: none;
+  }
+  .flash,
+  .shine {
+    display: none;
+  }
+  .bounceA,
+  .bounceB {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduced']) .button,
+:global(html[data-motion='reduced']) .armed {
+  transform: none;
+  transition: none;
+}
+:global(html[data-motion='reduced']) .flash,
+:global(html[data-motion='reduced']) .shine {
+  display: none;
+}
+:global(html[data-motion='reduced']) .bounceA,
+:global(html[data-motion='reduced']) .bounceB {
+  animation: none;
+}

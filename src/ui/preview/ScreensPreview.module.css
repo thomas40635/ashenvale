@@ -1,0 +1,277 @@
+/*
+  Planche des écrans (ScreensPreview.tsx) : l'écran du jeu sur la scène, et par-dessus, ancré au bord gauche à
+  mi-hauteur, le panneau des écrans, replié en bouton rond. Le panneau est hors de la scène : sa taille ne suit pas
+  l'échelle de la fenêtre.
+*/
+.screen {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-md);
+}
+
+/* Bouton rond et panneau : le bouton reste à mi-hauteur, ouvert ou replié ; le panneau s'ouvre à sa droite, centré */
+.dock {
+  --dock-btn: 44px;
+  position: fixed;
+  top: 50%;
+  left: var(--sp-4);
+  z-index: var(--z-preview);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.dock > * {
+  pointer-events: auto;
+}
+
+.toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--dock-btn);
+  height: var(--dock-btn);
+  padding: 0;
+  border: 1.5px solid var(--c-encre);
+  border-radius: var(--r-pill);
+  background: var(--c-creme);
+  color: var(--c-encre);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+.toggle:hover {
+  transform: scale(1.06);
+  box-shadow: var(--shadow-lift);
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 3px;
+}
+/* Ouvert : le bouton passe à l'encre, il ferme */
+.toggleOpen {
+  border-color: var(--c-creme);
+  background: var(--c-encre);
+  color: var(--c-creme);
+}
+.glyph {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Panneau : papier d'encre, liste qui défile si la fenêtre est basse */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 288px;
+  max-height: min(78dvh, 720px);
+  padding: var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--c-creme) 22%, transparent);
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--c-encre) 94%, transparent);
+  color: var(--c-texte-clair);
+  box-shadow: var(--shadow-lift);
+  transform-origin: 0 50%;
+  backdrop-filter: blur(6px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.heading {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+.navBtn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--c-creme) 30%, transparent);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-texte-clair);
+  cursor: pointer;
+}
+.navBtn:hover {
+  background: color-mix(in srgb, var(--c-creme) 12%, transparent);
+}
+.navIcon {
+  width: 14px;
+  height: 14px;
+}
+.back {
+  transform: scaleX(-1);
+}
+
+/* Scène affichée, et « Rejouer » pour la rouvrir à neuf */
+.current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-creme) 14%, transparent);
+}
+.currentLabel {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--c-creme);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-title);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay {
+  flex: none;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--c-creme);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-creme);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.replay:hover {
+  background: var(--c-creme);
+  color: var(--c-encre);
+}
+
+/* Héros et acte : pastilles à bascule */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.chip {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--c-creme) 26%, transparent);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--c-texte-clair);
+  border-color: color-mix(in srgb, var(--c-creme) 50%, transparent);
+}
+.act {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Liste des scènes, par groupe */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  margin: 0 calc(var(--sp-2) * -1);
+  padding: 0 var(--sp-2);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-1);
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.groupTitle::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--c-texte-clair) 16%, transparent);
+}
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: calc(var(--r-card) - 2px);
+  background: transparent;
+  color: var(--c-texte-clair);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover {
+  background: color-mix(in srgb, var(--c-creme) 10%, transparent);
+}
+.itemLabel {
+  min-width: 0;
+}
+.hint {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Choix en cours : crème sur encre, comme une case cochée à l'encre */
+.on,
+.on:hover {
+  border-color: var(--c-creme);
+  background: var(--c-creme);
+  color: var(--c-encre);
+}
+.on .hint {
+  color: color-mix(in srgb, var(--c-encre) 60%, transparent);
+}
+
+.chip:focus-visible,
+.item:focus-visible,
+.navBtn:focus-visible,
+.replay:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 2px;
+}

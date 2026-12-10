@@ -1,0 +1,53 @@
+/*
+  Fond du lieu (PlaceBackdrop.tsx) : une bande de toute la largeur de la surface, de son haut jusqu'à
+  --place-fade-to sous le haut de la zone sûre. Posé sous tout le reste de la table, il ne prend aucun geste.
+*/
+.backdrop {
+  position: absolute;
+  left: calc(var(--safe-left, 0px) * -1);
+  top: calc(var(--safe-top, 0px) * -1);
+  width: var(--stage-w, 100%);
+  height: calc(var(--safe-top, 0px) + var(--place-fade-to));
+  pointer-events: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sans WebGL 2 : l'illustration fixe, fondue vers la table au même endroit */
+.still {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: var(--place-exposure);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--c-encre) calc(var(--safe-top, 0px) + var(--place-fade-from)),
+    transparent calc(var(--safe-top, 0px) + var(--place-fade-to))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--c-encre) calc(var(--safe-top, 0px) + var(--place-fade-from)),
+    transparent calc(var(--safe-top, 0px) + var(--place-fade-to))
+  );
+  animation: arrive var(--place-enter) var(--ease-out) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateX(-2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduced']) .still {
+  animation: none;
+}

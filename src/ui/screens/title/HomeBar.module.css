@@ -1,0 +1,23 @@
+/* Coin haut droit de l'accueil : mêmes marges que la barre d'une partie (--hud-*), boutons alignés à droite */
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--hud-top) var(--hud-side) 0;
+}
+
+/* Paramètres ouverts : la face imprimée des réglages (une carte), sous le bouton, à la même marge droite */
+.panel {
+  --menu-card-w: var(--home-settings-w);
+  position: absolute;
+  top: calc(var(--hud-top) + var(--hud-button) + var(--sp-3));
+  right: var(--hud-side);
+  z-index: 4;
+  width: var(--home-settings-w);
+  aspect-ratio: var(--card-ratio);
+}

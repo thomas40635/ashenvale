@@ -1,0 +1,26 @@
+/* Pastille des points à dépenser : cyan, chiffre à l'encre, détachée de son bouton par un liseré d'encre */
+.badge {
+  position: absolute;
+  top: calc(var(--sp-1) * -1);
+  right: calc(var(--sp-1) * -1);
+  min-width: var(--tree-badge-h);
+  height: var(--tree-badge-h);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--c-cyan);
+  box-shadow: 0 0 0 var(--effect-badge-ring) var(--c-encre);
+  color: var(--c-encre);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: var(--tree-badge-h);
+  text-align: center;
+  text-transform: none;
+  pointer-events: none;
+}
+
+.button {
+  overflow: visible;
+}

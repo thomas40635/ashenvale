@@ -1,0 +1,127 @@
+/*
+  Événement (EventScreen.tsx), dans le cadre des rencontres (EncounterScene) : sous l'hôte, la carte du choix face cachée
+  et la carte « Partir » à sa droite ; retournée, son résultat, le gain à sa droite, puis « Continuer ».
+*/
+/* Cartes du dilemme : même rangée que les cartes de la victoire */
+.cards {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--sp-7);
+  min-height: calc(204px * 88 / 63);
+}
+
+.slot {
+  position: relative;
+}
+
+/* Relique gagnée : centrée sur la hauteur de la carte choisie */
+.gained {
+  align-self: center;
+}
+
+/* Place de la carte « Partir » tenue pendant le retournement, quand un gain viendra à droite */
+.placeholder {
+  flex: none;
+  width: 204px;
+  height: calc(204px * 88 / 63);
+}
+
+.tipAnchor {
+  display: block;
+}
+
+/* Lignes de la carte : titre de ligne, valeur, probabilité à droite */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.row {
+  --tag: var(--c-cyan-3);
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+}
+.row[data-kind='prix'],
+.row[data-kind='risque'],
+.row[data-kind='perdu'],
+.row[data-kind='suite'] {
+  --tag: var(--c-rouge-4);
+}
+/* Sur le verso (sombre) : cyan et corail clairs */
+.onDark .row {
+  --tag: var(--c-cyan);
+}
+.onDark .row[data-kind='prix'],
+.onDark .row[data-kind='risque'] {
+  --tag: var(--c-rouge-3);
+}
+
+.tag {
+  flex: none;
+  width: 4.8em;
+  color: var(--tag);
+  font-size: 0.62em;
+  font-weight: var(--fw-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.86em;
+  font-weight: var(--fw-title);
+  line-height: 1.15;
+}
+.pct {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15em;
+  font-size: 0.78em;
+  font-weight: var(--fw-label);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+/* Probabilité changée par la Chance : trèfle et ton relevé */
+.luck {
+  color: var(--tag);
+  font-weight: var(--fw-title);
+  opacity: 1;
+}
+.clover {
+  width: 1em;
+  height: 1em;
+}
+
+/* Tampon du pari sur la carte choisie : un cachet encadré sur fond d'encre, penché, lisible sur toute illustration */
+.verdict {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: rotate(-8deg);
+}
+.verdictStamp {
+  padding: 0.1em 0.2em 0.04em;
+  border: 0.07em solid currentColor;
+  border-radius: 0.1em;
+  background: color-mix(in srgb, var(--c-encre) 86%, transparent);
+  font-size: 40px;
+  box-shadow: var(--shadow-card);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  min-height: 40px;
+}
+
+/* Niveau gagné par le choix, tamponné à côté de « Continuer » */
+.level {
+  margin: 0;
+}

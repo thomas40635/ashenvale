@@ -1,0 +1,75 @@
+/* Toute la hauteur de la surface (titre en haut, actions en bas) ; en largeur, la zone sûre (--safe-left) */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6) calc(var(--safe-left, 0px) + var(--sp-7));
+}
+.forge {
+  grid-template-columns: 1fr 300px;
+}
+
+.head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* Réplique de l'événement, en narration à côté du titre */
+.note {
+  margin: 0;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-md);
+  font-style: italic;
+}
+
+/* Zone défilante ; la grille y est centrée tant qu'elle tient (marges automatiques, jamais rognée) */
+.grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1100px;
+  min-height: 0;
+  padding: var(--sp-5) var(--sp-3) var(--sp-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gridInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin: auto 0;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  min-height: 0;
+}
+.previewSlot {
+  display: grid;
+  place-items: center;
+  width: var(--card-w-lg);
+  aspect-ratio: var(--card-ratio);
+  border: 1.5px dashed color-mix(in srgb, var(--c-texte-clair) 25%, transparent);
+  border-radius: var(--r-card);
+  color: color-mix(in srgb, var(--c-texte-clair) 30%, transparent);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 54px;
+}

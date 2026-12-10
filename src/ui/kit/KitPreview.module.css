@@ -1,0 +1,282 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-8);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.brand {
+  margin: 0;
+  color: var(--c-creme);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ambiances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.h::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-table-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-5);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cap {
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+/* Bas de table de combat : pioche, main, mana et fin de tour, défausse */
+.board {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-5);
+  padding: var(--sp-7) var(--sp-2) var(--sp-3);
+}
+
+.handZone {
+  min-width: 0;
+  padding-top: var(--sp-6);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.fighters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-6);
+  padding-top: var(--sp-5);
+}
+
+.xp {
+  width: 220px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.gold {
+  color: var(--c-or);
+}
+.heart {
+  color: var(--c-rouge);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--sp-2);
+}
+
+.iconCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-1);
+  border-radius: var(--r-inner);
+  background: color-mix(in srgb, var(--c-table-2) 70%, transparent);
+  color: var(--c-creme);
+}
+
+.iconBig {
+  width: 28px;
+  height: 28px;
+}
+
+/* Pastilles d'effet : une taille par pastille côte à côte, glyphe nu à côté de sa pastille */
+.badges,
+.effectPair {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* Lieux : nom, puis une pastille et son texte par effet */
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5);
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 200px;
+}
+
+.placeName {
+  color: var(--c-creme);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.placeLine {
+  --card-fg: var(--c-texte-clair);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+/* Jauges : la pile du héros (armure au-dessus des PV), puis chaque ton à chaque taille */
+.gaugeDemo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.heroGauges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 260px;
+}
+
+.gaugeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-5);
+}
+
+.gaugeCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.artGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-4);
+}
+
+.artRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
+}
+
+.artName {
+  display: flex;
+  justify-content: space-between;
+  color: var(--c-texte-clair-doux);
+  font-size: var(--fs-xs);
+}
+
+.missing {
+  color: var(--c-accent);
+  font-weight: var(--fw-title);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.artTones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-1);
+}
+
+.thumb {
+  aspect-ratio: 1;
+  border-radius: var(--r-inner);
+  background: var(--art-bg);
+  overflow: hidden;
+}
+.thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.artRow[data-missing] .thumb {
+  outline: 2px dashed var(--c-accent);
+  outline-offset: -2px;
+  opacity: 0.55;
+}
+
+@media (max-width: 720px) {
+  .board {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+/* Pouvoirs : la place d'un bouton (elle tremble au refus) et un glyphe en grand à côté de son jeton */
+.powerPlace {
+  display: inline-flex;
+}
+
+.powerGlyphs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--c-creme);
+}

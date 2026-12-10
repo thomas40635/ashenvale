@@ -1,0 +1,594 @@
+/*
+  Jetons visuels : l'unique source des couleurs, polices, tailles et durées.
+  Aucune valeur de couleur ne doit être écrite ailleurs dans le code de l'interface.
+  Palette tirée des cartes de référence : crème, anthracite, corail, cyan, encre et un rouge d'accent.
+*/
+:root {
+  /* Table */
+  --c-table: #1c1a1f;
+  --c-table-2: #25222a;
+  --c-table-3: #312d35;
+
+  /* Cartes */
+  --c-creme: #ebe6dc;
+  --c-creme-2: #f4f1ea;
+  --c-creme-edge: #d6cfc2;
+  --c-sombre: #3a3540;
+  --c-sombre-2: #2b272f;
+  --c-sombre-3: #4a4450;
+  --c-rouge: #e4574b;
+  --c-rouge-2: #c8433a;
+  --c-rouge-3: #f08a7f;
+  --c-cyan: #3fd0e0;
+  --c-cyan-2: #1fa3b5;
+  --c-cyan-3: #0f6f7d;
+
+  /* Encres et gris */
+  --c-encre: #1d1b20;
+  --c-gris-1: #4c4852;
+  --c-gris-2: #8a8590;
+  --c-gris-3: #bdb8c0;
+  --c-brume: #c9d1d8;
+  --c-blanc: #fffdf8;
+
+  /* Accent unique : l'œil rouge */
+  --c-accent: #ff4b3e;
+
+  /* Texte */
+  --c-texte: #2c2a30;
+  --c-texte-doux: #5b5761;
+  --c-texte-clair: #ece7df;
+  --c-texte-clair-doux: #a9a3ad;
+
+  /* Éléments (effets visuels et petits glyphes seulement) */
+  --c-feu: #ff7a2f;
+  --c-feu-2: #ffc15a;
+  --c-glace: #9ff1fa;
+  --c-glace-2: #e9fdff;
+  --c-foudre: #f7f3b0;
+  --c-poison: #8fd14f;
+  --c-poison-2: #c6f27f;
+  --c-arcane: var(--c-cyan);
+  --c-soin: var(--c-cyan);
+  --c-armure: var(--c-brume);
+  --c-or: #e9c46a;
+
+  /* Polices */
+  --font-ui: 'Rubik Variable', system-ui, sans-serif;
+  --fw-text: 420;
+  --fw-label: 600;
+  --fw-title: 800;
+  --fw-display: 900;
+
+  /* Échelle typographique */
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-md: 16px;
+  --fs-lg: 22px;
+  --fs-xl: 34px;
+  --fs-display: clamp(48px, 9vw, 120px);
+
+  /* Espacements */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Rayons */
+  --r-card: 7px;
+  --r-inner: 4px;
+  --r-pill: 999px;
+
+  /* Cartes : proportion 63 x 88 */
+  --card-w: 150px;
+  --card-ratio: 63 / 88;
+
+  /* Ombres (table) */
+  --shadow-card: 0 2px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 4px 0 rgba(0, 0, 0, 0.3), 0 26px 40px rgba(0, 0, 0, 0.55);
+
+  /* Durées */
+  --t-fast: 120ms;
+  --t-med: 240ms;
+  --t-slow: 480ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-back: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/*
+  Tons d'illustration : chaque SVG d'illustration reçoit une classe .tone-* et ne peint
+  qu'avec ces variables (fill="var(--art-ink)", etc.).
+*/
+.tone-creme {
+  --art-bg: var(--c-creme-2);
+  --art-ink: var(--c-encre);
+  --art-mid: var(--c-gris-1);
+  --art-light: var(--c-gris-2);
+  --art-pale: var(--c-gris-3);
+  --art-wash: var(--c-brume);
+  --art-accent: var(--c-accent);
+  --art-hi: var(--c-blanc);
+}
+.tone-sombre {
+  --art-bg: var(--c-sombre);
+  --art-ink: #141216;
+  --art-mid: var(--c-sombre-2);
+  --art-light: #5a5462;
+  --art-pale: #7a7382;
+  --art-wash: var(--c-sombre-3);
+  --art-accent: var(--c-accent);
+  --art-hi: #d8d2dc;
+}
+.tone-rouge {
+  --art-bg: var(--c-rouge);
+  --art-ink: var(--c-encre);
+  --art-mid: #8e2a24;
+  --art-light: var(--c-rouge-2);
+  --art-pale: var(--c-rouge-3);
+  --art-wash: #ee7a6f;
+  --art-accent: var(--c-blanc);
+  --art-hi: #f6e3d8;
+}
+.tone-cyan {
+  --art-bg: var(--c-cyan);
+  --art-ink: #0c0b0e;
+  --art-mid: var(--c-cyan-3);
+  --art-light: var(--c-cyan-2);
+  --art-pale: #7fe3ee;
+  --art-wash: #8be8f2;
+  --art-accent: var(--c-accent);
+  --art-hi: #e9fdff;
+}
+
+/*
+  Ajouts du kit d'interface (src/ui/components) : tailles dérivées, ambiances de table,
+  textures de papier (masques alpha : la couleur vient toujours d'un jeton) et couches.
+*/
+:root {
+  /* Valeur augmentée lisible sur fond clair ou cyan (rouge sombre de la famille corail) */
+  --c-rouge-4: #8e2a24;
+
+  /* Tailles de carte (--card-k-* = facteur d'échelle par rapport à --card-w) */
+  --card-w-sm: 108px;
+  --card-k-sm: 0.72;
+  --card-w-lg: 204px;
+  --card-k-lg: 1.36;
+
+  /* Portraits (proportion des cartes) */
+  --portrait-w: 200px;
+  --portrait-w-sm: 140px;
+  --portrait-k-sm: 0.7;
+  --portrait-w-lg: 270px;
+  --portrait-k-lg: 1.35;
+  /* Liseré (couleur du fond) autour des lettres du nom géant */
+  --portrait-name-halo: 0.09em;
+
+  /* Ambiances de table : teinte très légère par lieu */
+  --amb-neutre: var(--c-table-3);
+  --amb-foret: var(--c-poison);
+  --amb-ruines: var(--c-gris-3);
+  --amb-bibliotheque: var(--c-or);
+  --amb-volcan: var(--c-feu);
+  --amb-caverne: var(--c-glace);
+  --amb-marais: color-mix(in srgb, var(--c-poison) 55%, var(--c-or));
+  --amb-cimetiere: #7b62a8;
+  --amb-citadelle: var(--c-rouge-2);
+  --amb-strength: 0.09;
+
+  /* Textures : bruit fin (grain) et mouchetures, en masques alpha */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --tex-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.2' numOctaves='2' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 26 0 0 0 -18.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --tex-grain-size: 160px;
+  --tex-speckle-size: 260px;
+
+  /* Cartes rares : liseré de trame autour de l'illustration (épaisseur des points, écart au cadre), à l'échelle --k */
+  --card-rare-dot: 2px;
+  --card-rare-gap: 2px;
+
+  /* Infobulles : largeur maximale, et échelle qui suit la scène sans descendre sous la taille de base
+     (--stage-s est posé sur la racine par Stage.tsx) */
+  --tip-w: 230px;
+  --tip-s: max(1, var(--stage-s, 1));
+  /* Texte d'une infobulle, figé ici, à la racine : la scène redéfinit --fs-xs pour ses petits textes (Stage.module.css) */
+  --tip-fs: calc(var(--fs-xs) * var(--tip-s));
+  /* La même échelle pour un panneau posé dans la scène (panneau du héros), qui est déjà réduite par --stage-s : il a à
+     l'écran la taille d'une infobulle */
+  --tip-scene-s: calc(var(--tip-s) / var(--stage-s, 1));
+
+  /* Plancher de lisibilité des plus petits textes de la scène, en px réels à l'écran : sous l'échelle 0,73
+     (fenêtre de 1024 × 768 par exemple), --fs-xs grandit dans la scène pour ne pas descendre sous ce plancher */
+  --fs-floor: 8px;
+  --fs-xs-scene: max(var(--fs-xs), calc(var(--fs-floor) / var(--stage-s, 1)));
+
+  /* Couches */
+  --z-tooltip: 1000;
+  /* Panneau de la planche des écrans (?ecrans) : au-dessus des effets, sous les infobulles. */
+  --z-preview: 950;
+}
+
+/*
+  Périmètre effets visuels et son (src/ui/fx, src/ui/audio) : couche d'effets, chiffres flottants,
+  voiles et durées lues à l'exécution par le moteur d'effets.
+*/
+:root {
+  /* Au-dessus de la scène, sous les infobulles */
+  --z-fx: 900;
+
+  /* Chiffres flottants (multipliés par l'échelle de la scène) */
+  --fx-fs-sm: 17px;
+  --fx-fs-md: 26px;
+  --fx-fs-lg: 46px;
+  --fx-fs-xl: 64px;
+  --fx-stroke: 3px;
+
+  /* Voiles : intensité de la couleur au plus fort */
+  --fx-flash-hit: 34%;
+  --fx-flash-heal: 26%;
+  --fx-flash-level: 22%;
+
+  /* Durées à vitesse 1 (divisées par le réglage de vitesse) */
+  --fx-t-number: 560ms;
+  --fx-t-number-reduced: 480ms;
+  --fx-t-status: 640ms;
+  --fx-t-projectile: 250ms;
+  --fx-t-shake-light: 200ms;
+  --fx-t-shake-heavy: 340ms;
+  --fx-t-flash: 200ms;
+  --fx-t-flash-level: 420ms;
+}
+
+/*
+  Ajouts de l'écran de combat (src/ui/screens/combat) : rythme de la mise en scène (lu aussi par le séquenceur)
+  et quelques tailles propres à la table.
+*/
+:root {
+  /* Rythme : décalage de base entre deux événements, vol d'une carte, coup, mort, phase, entre deux ennemis, tampon */
+  --combat-beat: 120ms;
+  --combat-flight: 300ms;
+  --combat-hit: 400ms;
+  --combat-death: 460ms;
+  --combat-phase: 480ms;
+  --combat-enemy-gap: 240ms;
+  --combat-stamp: 800ms;
+
+  /* Tailles */
+  --fs-energy: 52px;
+  --fs-stamp: 168px;
+  /* Largeur d'une pile (layout.ts : PILE_W) */
+  --combat-pile-w: 72px;
+  --combat-line: 5px;
+  --combat-relic: 34px;
+  /* Hauteur de l'intention au-dessus d'un portrait de largeur 200 (layout.ts : ENEMY_ROW.intentH) */
+  --combat-intent-h: 44px;
+  /* Fin du tour, de la largeur des trois piles (layout.ts : PILES_W) : liseré et halo quand plus rien ne se joue
+     (aucune carte jouable, aucun pouvoir prêt), une lueur fixe qui ne clignote pas */
+  --combat-end-ring: 2px;
+  --combat-end-glow: 22px;
+  /* Marge laissée à la barre globale (en haut à droite) */
+  --combat-topbar-clear: 240px;
+
+  /* Couches de la table */
+  --z-combat-hand: 20;
+  /* Panneau de statistiques du héros : au-dessus des ennemis et de la main */
+  --z-combat-panel: 30;
+  --z-combat-line: 40;
+  --z-combat-flight: 50;
+  --z-combat-viewer: 80;
+  --z-combat-stamp: 90;
+}
+
+/*
+  Zone du héros (src/ui/screens/combat/HeroCorner, src/ui/screens/shared/RunHud) et compteur de mana sous la main :
+  en combat, pastilles au-dessus de la carte du héros, cercles de vie dessous, panneau de statistiques au survol
+  (HeroStatsPanel).
+*/
+:root {
+  /* Carte du héros, de la taille d'un ennemi commun (layout.ts : HERO.width) */
+  --hero-w: 200px;
+  /* Écart entre les pastilles, la carte et les cercles de vie, et entre deux cercles ; écart serré (jauges empilées,
+     nom et spécialité) */
+  --hero-gap: var(--sp-2);
+  --gap-tight: 2px;
+  /* Hauteur réservée à la rangée de pastilles au-dessus de la carte (pastille lg et sa valeur centrée dessous) */
+  --hero-badges-h: 44px;
+  /* Survol de la carte du héros : elle se soulève un peu, sans tourner (montée, échelle) */
+  --hero-lift-y: -5px;
+  --hero-lift-scale: 1.03;
+  /* Cercles de vie sous la carte du héros (PV, armure, emplacement à venir), trois sur sa largeur à --hero-gap
+     d'écart (layout.ts : HERO_VITAL) : liseré, chiffre, icône au-dessus du chiffre, trait du pointillé */
+  --hero-vital-ring: 2px;
+  --hero-vital-fs: var(--fs-lg);
+  --hero-vital-icon: 13px;
+  --hero-vital-dot: 2px;
+  /* Barres d'armure, plus fines que celles des PV (Vitals en lg : HUD de la run ; ennemis : PV en md) */
+  --hero-armor-h: var(--gauge-h-md);
+  --enemy-armor-h: var(--gauge-h-sm);
+
+  /* Panneau de statistiques, au style des infobulles : largeur (celle d'une infobulle, à l'écran), écart avec la carte,
+     icône d'une ligne, case du coût et du délai d'un pouvoir (les chiffres s'alignent d'un pouvoir à l'autre) */
+  --stats-w: var(--tip-w);
+  --stats-gap: var(--sp-3);
+  --stats-icon: 1.2em;
+  --stats-power-cell: 2.6em;
+
+  /* Compteur de mana sous la main, centré sur la main : chiffre, losanges. Le chiffre (capitales de Rubik à 0,7 em)
+     a la hauteur d'un losange tracé (environ 20 px, liseré compris). */
+  --fs-mana: 28px;
+  --mana-pip-w: 15px;
+  --mana-pip-h: 21px;
+  --mana-pip-gap: var(--sp-1);
+}
+
+/*
+  Pouvoirs du héros (src/ui/components/PowerButton, src/ui/screens/combat/PowerBar) : deux cartes l'une sous l'autre,
+  à droite de la carte du héros (layout.ts : powerSlots). Prêt : carte crème, nom, coût en losanges, glyphe dans son
+  cadre d'encre. Utilisé : l'encre recouvre la carte, imprimée en sombre, grand chiffre des tours restants ; à chaque
+  tour, la crème remonte d'un cran (graduations sur les bords, lisière en trame de points). Verrouillé : pointillé.
+  Coup de chance (src/ui/components/CardView) : trèfle dans le coin de l'illustration, bref éclat cyan.
+*/
+:root {
+  /* Carte hors de la table (planche du kit) : largeur et échelle par rapport à --card-w (sur la table : powerSlots) */
+  --power-card-w: 97px;
+  --power-card-k: 0.647;
+  /* Liseré (ciblage, verrouillé), part de la largeur du cadre pour le glyphe */
+  --power-ring: 2px;
+  --power-glyph: 0.62;
+  /* Délai en cours : chiffre des tours restants (en em de la carte), illustration grise assombrie, part de crème du
+     lavis qui remonte, graduations */
+  --fs-power-wait: 3.6em;
+  --power-wait-art: 0.62;
+  --power-refill: 22%;
+  --power-tick: 0.5em;
+  /* Soulèvement au survol et en ciblage ; éclat du retour : anneau qui s'élargit, puis s'efface */
+  --power-lift: 4px;
+  --power-flash-spread: 14px;
+  --power-flash: 560ms;
+  /* Retour : rebond de la carte (pointe, puis léger tassement) et reflet blanc qui la traverse */
+  --power-bounce: 420ms;
+  --power-bounce-scale: 1.07;
+  --power-bounce-settle: 0.98;
+  --power-shine: 520ms;
+
+  /* Coup de chance : trèfle (en em de la carte, il suit sa taille), éclat cyan à l'arrivée de la carte */
+  --lucky-mark: 1.7em;
+  --lucky-glow: 18px;
+  --lucky-flash: 760ms;
+}
+
+/*
+  Scène (src/ui/Stage.tsx) : la surface remplit la fenêtre, la zone sûre de 1600 × 900 y est centrée. Les éléments
+  ancrés aux bords de la surface (barre globale, lieu du combat, HUD de run, retour, actions du bas) s'en tiennent
+  à ces marges, en px logiques : ils s'alignent d'un écran à l'autre, quelle que soit la forme de la fenêtre.
+*/
+:root {
+  --hud-top: var(--sp-4);
+  --hud-side: var(--sp-4);
+  --hud-bottom: var(--sp-4);
+  /* Boutons ronds de la barre globale (TopBar) ; le nom du lieu du combat se centre sur leur hauteur */
+  --hud-button: 36px;
+  /* Boutons ronds isolés aux coins (retour du choix du héros, son accès à l'arbre, croix des visionneuses) */
+  --hud-round: 40px;
+}
+
+/*
+  Primitives partagées (src/ui/components/EffectBadge, Gauge) : pastille d'effet ronde (altérations, compteur de
+  passif, Pouvoirs posés, effets du lieu) et jauge à place fixe (PV, armure, XP). Docs : DIRECTION_ARTISTIQUE.md, §10.
+*/
+:root {
+  /* Pastille d'effet : diamètre par taille (xl : jeton d'un nœud de l'arbre), liseré du ton, part du diamètre pour
+     l'icône */
+  --effect-badge-sm: 20px;
+  --effect-badge-md: 26px;
+  --effect-badge-lg: 34px;
+  --effect-badge-xl: 48px;
+  --effect-badge-ring: 1.5px;
+  /* Sceau d'un Pouvoir posé : filet d'encre entre le liseré du rond et le second liseré */
+  --effect-badge-seal-gap: 1.5px;
+  --effect-badge-icon: 0.58;
+  /* Part du diamètre sur laquelle la valeur, centrée sous le rond, remonte (le bas du liseré, sous l'icône) */
+  --effect-badge-bite: 0.2;
+  /* Trame de points dans le rond : pas (part du diamètre) et intensité */
+  --effect-badge-dot: 0.16;
+  --effect-badge-dots: 0.22;
+  /* Rond plein (nœud acheté) : trame d'encre sur l'aplat */
+  --effect-badge-fill-dots: 0.16;
+
+  /* Jauge : épaisseur de la barre et taille du chiffre par taille */
+  --gauge-h-sm: 4px;
+  --gauge-h-md: 6px;
+  --gauge-h-lg: 9px;
+  --gauge-fs-sm: var(--fs-xs-scene);
+  --gauge-fs-md: var(--fs-sm);
+  --gauge-fs-lg: var(--fs-md);
+}
+
+/*
+  Texte des cartes et lieu du combat (src/ui/components/CardText, src/ui/screens/combat/TopLeft) : icône d'effet
+  à l'encre en tête de chaque ligne d'une carte (en em : elle suit la taille du texte), panneau du lieu au coin
+  haut gauche de la surface (un bloc lieu, un rond par effet dessiné comme une relique, puis un bloc reliques).
+*/
+:root {
+  /* Icône d'effet d'une ligne de carte : taille, écart avec le texte, intensité de l'encre */
+  --card-glyph: 1.1em;
+  --card-glyph-gap: 0.28em;
+  --card-glyph-ink: 0.9;
+
+  /* Panneau du lieu : largeur au plus (ses deux blocs suivent leur contenu jusque-là) */
+  --combat-place-w: 300px;
+}
+
+/*
+  Carte d'acte (src/ui/screens/map) : pastilles des nœuds, médaillon du boss et écart constant entre le bout d'un trait
+  et le bord du nœud qu'il relie. mapLayout.ts les reprend (MAP_PIP, MAP_BOSS_RING, MAP_BOSS_RAYS, EDGE_GAP) pour
+  arrêter les traits.
+*/
+:root {
+  --map-pip: 46px;
+  --map-pip-elite: 54px;
+  /* Boss, étape finale de l'acte : un médaillon rond, son disque (illustration), son anneau rouge (diamètre extérieur),
+     sa couronne de rayons d'encre */
+  --map-pip-boss: 88px;
+  --map-boss-ring: 104px;
+  --map-boss-rays: 128px;
+  --map-edge-gap: 8px;
+  /* Œil de la position courante, sous le médaillon du boss */
+  --map-eye-boss: 40px;
+
+  /* La carte est une feuille de parchemin : papier crème, encre, marque rouge de la destination choisie */
+  --map-paper: var(--c-creme);
+  --map-paper-light: var(--c-creme-2);
+  --map-paper-edge: var(--c-creme-edge);
+  --map-ink: var(--c-encre);
+  --map-red: var(--c-rouge);
+  /* Taille de la feuille tenue devant les yeux (1 : elle touche le haut et le bas de la zone sûre) */
+  --map-sheet-scale: 0.95;
+
+  /* Mise en scène (mapSheet.ts, MAP_TIMING) : on s'arrête sur la route, on lève la carte ; au choix, on marque la
+     destination à l'encre, on baisse la carte et on avance */
+  --map-raise-delay: 320ms;
+  --map-raise: 950ms;
+  --map-mark: 620ms;
+  --map-lower: 680ms;
+}
+
+/*
+  Brume entre les lieux (src/ui/mist) : elle s'installe sur le lieu qu'on quitte, la carte d'acte se lève devant elle,
+  puis elle se dissipe sur le lieu suivant. Un fond sombre, plus dense aux bords, et des nappes floues, claires ou
+  sombres, qu'on traverse en marchant ; mistState.ts reprend les durées (MIST_MS).
+*/
+:root {
+  --mist-body: color-mix(in srgb, var(--c-table) 78%, var(--c-gris-1));
+  --mist-wisp: var(--c-brume);
+  /* Opacité du fond de la brume quand elle est épaisse */
+  --mist-density: 0.86;
+  --mist-in: 900ms;
+  --mist-out: 1500ms;
+  /* Voile du menu (accueil, choix du héros) : la même brume, à cette part de son opacité, posée en --mist-veil-in */
+  --mist-veil: 0.5;
+  --mist-veil-in: 1500ms;
+  /* Couches : la brume couvre les écrans (main et cartes en vol du combat comprises), la carte d'acte se tient devant
+     elle, la barre globale reste au-dessus des deux ; visionneuses et tampon du combat (80, 90) passent toujours devant. */
+  --z-mist: 51;
+  --z-over-mist: 52;
+  --z-topbar: 54;
+}
+
+/*
+  Marque : l'œil du logo (src/ui/art/BrandEye.tsx : position sur la carte, dos de carte) et le logo de l'écran titre
+  (largeur : une part de la largeur de la surface, plafonnée pour les fenêtres très larges).
+*/
+:root {
+  --brand-eye-red: var(--c-rouge-2);
+  --brand-eye-ink: var(--c-encre);
+  --brand-eye-ray: var(--c-creme);
+  --title-logo-share: 0.36;
+  --title-logo-max: 660px;
+  /* Écran titre (SplashScreen.tsx) : le logo en grand, son milieu à cette part de la hauteur de la surface ; en partant,
+     il se réduit à la largeur du logo de l'accueil. « Continuer » : son haut, en part de la hauteur, et sa largeur. */
+  --splash-logo-share: 0.6;
+  --splash-logo-max: 1040px;
+  --splash-logo-at: 0.4;
+  --splash-cta-at: 0.7;
+  --splash-cta-w: 300px;
+  /* Largeur minimale des boutons du titre (montée de niveau) */
+  --title-actions-w: 300px;
+}
+
+/*
+  Accueil (src/ui/screens/title) : les héros debout dans la brume autour de l'arbre de compétences, une partie chacun.
+  homeLook.ts (HOME) donne les places et les tailles, posées en variables par l'écran. Un héros en cours de partie se
+  tient devant, l'œil rouge allumé ; un héros sans partie attend en retrait, estompé, l'œil éteint, qui s'allume au
+  survol.
+*/
+:root {
+  /* Bas des silhouettes au-dessus du bord bas, et hauteur du nom et de l'action dessous */
+  --home-ground: 128px;
+  --home-label-h: 54px;
+  /* Arbre : bois d'encre, flanc éclairé, nœuds éteints, nœud allumé par point à dépenser */
+  --home-wood: var(--c-encre);
+  --home-wood-edge: var(--c-gris-1);
+  --home-knot: var(--c-sombre-2);
+  --home-knot-ring: var(--c-gris-2);
+  --home-lit: var(--c-cyan);
+  /* Survol d'un héros ou de l'arbre : le sujet grandit à peine, les autres reculent un peu dans la brume */
+  --home-zoom: 1.04;
+  --home-recede: 0.5;
+  /* Héros sans partie : opacité au repos et au survol, œil éteint */
+  --home-asleep: 0.4;
+  --home-asleep-hover: 0.88;
+  --home-eye-off: var(--c-gris-1);
+  /* Action d'un héros en cours de partie (« Continuer ») */
+  --home-continue: var(--c-rouge);
+  /* Nappe de brume claire aux pieds des héros */
+  --home-ground-mist: color-mix(in srgb, var(--mist-wisp) 12%, transparent);
+  /* Paramètres ouverts sous leur bouton */
+  --home-settings-w: 190px;
+}
+
+/*
+  Arbre de compétences (src/ui/screens/tree) : une colonne par branche dans la zone sûre, rang 1 en bas ; chaque nœud
+  est un jeton rond (EffectDisc, taille xl : --effect-badge-xl) relié au rang du dessous par un trait. treeLook.ts
+  reprend --tree-node, --tree-col, --tree-fork, --tree-row, --tree-bottom, --tree-head et --tree-line-gap pour placer
+  les jetons et arrêter les traits (testé). Couleurs des branches : Force corail, Armure anthracite (liseré brume),
+  Chance cyan, Pouvoirs crème, Héros la teinte de sa carte. Points à dépenser : losange cyan, en bas, au-dessus des
+  onglets des pages de l'arbre.
+*/
+:root {
+  /* Jeton (diamètre de --effect-badge-xl), pas entre deux colonnes, demi-écart d'une fourche, pas entre deux rangs */
+  --tree-node: 48px;
+  --tree-col: 280px;
+  --tree-fork: 46px;
+  --tree-row: 104px;
+  /* Rang 1 et en-têtes des colonnes, en y de la zone sûre de 1600 × 900 (sous le rang 1 : les points et les pages) */
+  --tree-bottom: 730px;
+  --tree-head: 126px;
+  /* Écart entre le bout d'un trait et le jeton (ou la pastille de coût) qu'il relie ; épaisseur du trait */
+  --tree-line-gap: 6px;
+  --tree-line: 2.5px;
+  /* Pastille du coût, posée à cheval sur le bas du jeton */
+  --tree-cost-h: 15px;
+  --fs-tree-cost: 11px;
+  /* Verrouillé ou côté non pris d'une fourche : jeton estompé ; trop cher : un peu éteint */
+  --tree-faded: 0.34;
+  --tree-dim: 0.62;
+  /* Traits : chemin fermé à peine visible, chemin ouvert à moitié, chemin acheté plein */
+  --tree-line-idle: 0.16;
+  --tree-line-open: 0.5;
+  /* Points à dépenser (en bas) et pastille du bouton « Arbre » */
+  --fs-tree-points: 40px;
+  --tree-badge-h: 16px;
+  /* Pastilles des héros (entre deux runs) */
+  --tree-hero: 36px;
+  /* Onglets des pages (en bas) : taille, écart, barre de progression de la prochaine page à débloquer */
+  --tree-page-w: 64px;
+  --tree-page-h: var(--hud-button);
+  --tree-page-gap: var(--sp-3);
+  --tree-page-bar: 3px;
+  --fs-tree-page: 17px;
+  /* Éclat d'un achat, secousse d'un refus */
+  --tree-flash: 520ms;
+  --tree-flash-spread: 16px;
+  /* Au-dessus de la barre globale et de la visionneuse du deck */
+  --z-tree: 70;
+}
+
+/*
+  Lieu en fond de combat (src/ui/backdrop) : l'illustration du lieu couvre le haut de la table, des bords de la surface
+  jusqu'aux ennemis, puis se fond dans la table entre --place-fade-from et --place-fade-to (y de la zone sûre de
+  1600 × 900) : la zone du héros, la main et les piles restent sur la table nue. Arrivée et départ à vitesse ×1.
+*/
+:root {
+  --place-fade-from: 420px;
+  --place-fade-to: 580px;
+  --place-enter: 2400ms;
+  --place-leave: 1100ms;
+  /* Intensité de l'illustration (1 : telle quelle) */
+  --place-exposure: 0.92;
+  /* Brume et éclairs ; teinte du héros touché, de la défaite */
+  --place-fog: var(--c-gris-3);
+  --place-hurt: var(--c-rouge);
+}

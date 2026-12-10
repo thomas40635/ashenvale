@@ -1,0 +1,45 @@
+.box {
+  width: 100%;
+  min-width: 0;
+}
+
+.fan {
+  position: relative;
+  width: var(--fan-w);
+  height: calc(var(--cw) * 88 / 63);
+  margin: 0 auto;
+  transform-origin: 50% 100%;
+  transition: width var(--t-med) var(--ease-out);
+}
+
+.tilt {
+  transform: perspective(1100px) rotateX(11deg);
+  transform-style: preserve-3d;
+}
+
+.slot {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) translateX(var(--fx)) translateY(var(--fy)) rotate(var(--frot));
+  transform-origin: 50% 115%;
+  transition: transform var(--t-med) var(--ease-out);
+}
+
+.slot:hover,
+.slot:focus-within {
+  z-index: 100 !important;
+  transform: translateX(-50%) translateX(var(--fx)) translateY(calc(var(--fy) * 0.2)) rotate(0deg);
+}
+
+.tilt .slot:hover,
+.tilt .slot:focus-within {
+  transform: translateX(-50%) translateX(var(--fx)) translateY(calc(var(--fy) * 0.2)) rotate(0deg) rotateX(-11deg)
+    translateZ(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}

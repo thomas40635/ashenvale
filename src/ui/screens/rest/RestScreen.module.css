@@ -1,0 +1,25 @@
+/* Repos (RestScreen.tsx), dans le cadre des rencontres (EncounterScene) : sous le feu, les deux cartes de choix. */
+.choices {
+  display: flex;
+  gap: var(--sp-8);
+}
+
+.gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 1.15em;
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums;
+}
+.heart {
+  color: var(--c-rouge-4);
+}
+.plus {
+  color: var(--c-rouge);
+  font-weight: var(--fw-display);
+}
+.forgeText {
+  font-size: 0.7em;
+  font-weight: var(--fw-label);
+}

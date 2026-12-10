@@ -1,0 +1,505 @@
+.portrait {
+  --pw: var(--portrait-w);
+  --k: 1;
+  /* Épaisseur du filet du cadre (plus épais sur un visuel peint et chez l'élite et le boss) */
+  --fb: max(1px, calc(1.2px * var(--k)));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--sp-2) * var(--k));
+  width: var(--pw);
+  font-family: var(--font-ui);
+}
+
+/* Palettes : fond, trame, encre du nom, trait du cadre */
+.creme {
+  --bg: var(--c-creme);
+  --dot: var(--c-creme-edge);
+  --ink: var(--c-encre);
+  --line: var(--c-encre);
+  --edge: var(--c-encre);
+}
+.sombre {
+  --bg: var(--c-sombre);
+  --dot: var(--c-sombre-3);
+  --ink: var(--c-creme);
+  --line: var(--c-gris-2);
+  --edge: var(--c-encre);
+}
+.rouge {
+  --bg: var(--c-rouge);
+  --dot: var(--c-rouge-2);
+  --ink: var(--c-encre);
+  --line: var(--c-encre);
+  --edge: var(--c-rouge-4);
+}
+.cyan {
+  --bg: var(--c-cyan);
+  --dot: var(--c-cyan-2);
+  --ink: var(--c-encre);
+  --line: var(--c-encre);
+  --edge: var(--c-cyan-3);
+}
+
+.top,
+.bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--card-ratio);
+  border-radius: calc(var(--r-card) * var(--k) * 1.3);
+  outline: none;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    filter var(--t-slow) var(--ease-out),
+    opacity var(--t-slow) var(--ease-out);
+}
+
+.shake {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+  background-color: var(--bg);
+  box-shadow:
+    0 0 0 max(1px, calc(1px * var(--k))) color-mix(in srgb, var(--edge) 80%, transparent),
+    var(--shadow-card);
+  transition: box-shadow var(--t-med) var(--ease-out);
+}
+
+.clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-color: var(--c-encre);
+  opacity: 0.2;
+  -webkit-mask-image: var(--tex-grain), var(--tex-speckle);
+  mask-image: var(--tex-grain), var(--tex-speckle);
+  -webkit-mask-size: var(--tex-grain-size), var(--tex-speckle-size);
+  mask-size: var(--tex-grain-size), var(--tex-speckle-size);
+}
+
+/* Trame de points : dense en haut et en bas, effacée au centre */
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--dot) 0 34%, transparent 40%);
+  background-size: calc(var(--pw) / 34) calc(var(--pw) / 34);
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-encre), transparent 42%, transparent 58%, var(--c-encre));
+  mask-image: linear-gradient(to bottom, var(--c-encre), transparent 42%, transparent 58%, var(--c-encre));
+}
+
+.frame {
+  position: absolute;
+  inset: 6%;
+  z-index: 1;
+  border: var(--fb) solid var(--line);
+  border-radius: calc(var(--r-inner) * var(--k));
+  opacity: 0.85;
+}
+
+/* Visuel peint (héros et ennemis, PAINTED_ART) : comme la carte source, une marge d'encre, un liseré crème épais et l'image qui
+   remplit le cadre ; le nom passe en crème, bordé d'encre. */
+.painted {
+  --bg: var(--c-encre);
+  --ink: var(--c-creme);
+  --line: var(--c-creme);
+  --edge: var(--c-encre);
+  --m: calc(var(--pw) * 0.035);
+  --fb: max(1.5px, calc(2.4px * var(--k)));
+}
+.picture {
+  position: absolute;
+  top: var(--m);
+  left: var(--m);
+  width: calc(100% - var(--m) * 2);
+  height: calc(100% - var(--m) * 2);
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: calc(var(--r-inner) * var(--k));
+  user-select: none;
+}
+.painted .frame {
+  inset: var(--m);
+  opacity: 1;
+}
+/*
+  Rang d'un ennemi, lu dans le contour. Commun et invocation : le filet seul. Élite : filet épais doublé d'un filet fin
+  et un losange à chaque coin. Boss : le même cadre double, une étoile à cœur rouge à chaque coin, le sceau de l'œil
+  rouge à cheval sur le haut du cadre et un anneau rouge autour de la carte.
+*/
+.elite,
+.boss {
+  --fb: max(2px, calc(3px * var(--k)));
+}
+.elite {
+  --ms: calc(var(--pw) * 0.055);
+}
+.boss {
+  --ms: calc(var(--pw) * 0.075);
+}
+.elite .frame,
+.boss .frame {
+  opacity: 1;
+}
+.elite .frame::before,
+.boss .frame::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pw) * 0.016);
+  border: max(1px, calc(1.1px * var(--k))) solid var(--line);
+  border-radius: calc(var(--r-inner) * var(--k) * 0.7);
+}
+.mark {
+  position: absolute;
+  width: var(--ms);
+  height: var(--ms);
+  color: var(--line);
+}
+.mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mark path {
+  fill: currentColor;
+  stroke: var(--bg);
+  stroke-width: 1.6;
+  paint-order: stroke;
+}
+.markHeart {
+  fill: var(--c-rouge);
+}
+.tl {
+  top: calc(var(--fb) / -2);
+  left: calc(var(--fb) / -2);
+  transform: translate(-50%, -50%);
+}
+.tr {
+  top: calc(var(--fb) / -2);
+  right: calc(var(--fb) / -2);
+  transform: translate(50%, -50%);
+}
+.bl {
+  bottom: calc(var(--fb) / -2);
+  left: calc(var(--fb) / -2);
+  transform: translate(-50%, 50%);
+}
+.br {
+  bottom: calc(var(--fb) / -2);
+  right: calc(var(--fb) / -2);
+  transform: translate(50%, 50%);
+}
+/* Anneau rouge autour de la carte : il tremble avec elle ; les liserés de ciblage passent par-dessus */
+.boss .shake::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--rr) * -1);
+  --rr: max(2px, calc(2.5px * var(--k)));
+  border: var(--rr) solid var(--c-rouge);
+  border-radius: calc(var(--r-card) * var(--k) * 1.3 + var(--rr));
+  pointer-events: none;
+}
+/* Reflet d'un boss : une bande blanche couchée sur la diagonale de la carte la balaie du coin bas gauche au coin haut
+   droit (environ 3,6 s), puis repart après 0,6 s ; boucle de 4,2 s. Fusion en incrustation (overlay), dans la carte seule
+   (.clip l'isole) : elle avive le crème et laisse l'encre presque intacte, sans voile ni perte de netteté. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+/* Trois fois la carte, centrée sur elle (mêmes proportions : le dégradé « vers le haut droit » suit sa diagonale) ; un
+   déplacement d'un tiers sort la bande de la carte. */
+.sheen::before {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(
+    to top right,
+    transparent 42%,
+    color-mix(in srgb, var(--c-blanc) 35%, transparent) 46%,
+    color-mix(in srgb, var(--c-blanc) 85%, transparent) 49%,
+    var(--c-blanc) 50%,
+    color-mix(in srgb, var(--c-blanc) 85%, transparent) 51%,
+    color-mix(in srgb, var(--c-blanc) 35%, transparent) 54%,
+    transparent 58%
+  );
+  animation: sheen 4.2s ease-in-out infinite;
+}
+.dead .sheen {
+  display: none;
+}
+@keyframes sheen {
+  0% {
+    transform: translate(-33.333%, 33.333%);
+  }
+  85%,
+  100% {
+    transform: translate(33.333%, -33.333%);
+  }
+}
+
+.seal {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  z-index: 4;
+  width: calc(var(--pw) * 0.12);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.painted .seal {
+  top: var(--m);
+}
+.seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sealDisc {
+  fill: var(--c-encre);
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+.sealEye {
+  fill: var(--c-rouge);
+}
+.sealPupil {
+  fill: var(--c-encre);
+}
+
+/* La créature déborde du cadre intérieur (pas du bord de la carte) */
+.art {
+  position: absolute;
+  left: 1%;
+  right: 1%;
+  bottom: 0;
+  height: 74%;
+  z-index: 2;
+  background: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(4px * var(--k)) calc(6px * var(--k)) color-mix(in srgb, var(--c-encre) 35%, transparent));
+}
+
+/* Nom géant tamponné, en bas de la carte : il pousse vers le haut quand il tient sur deux lignes */
+.name {
+  position: absolute;
+  bottom: 7.5%;
+  left: 9%;
+  right: 7%;
+  z-index: 4;
+  color: var(--ink);
+  font-size: calc(var(--pw) * var(--nf, 0.2));
+  font-weight: var(--fw-display);
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  hyphens: manual;
+  overflow-wrap: normal;
+  /* Liseré de la couleur du fond derrière les lettres : le nom reste lisible s'il touche le dessin. */
+  -webkit-text-stroke: var(--portrait-name-halo) var(--bg);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background: var(--c-blanc);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Gain en combat (joué par l'écran de combat) : armure, une bande blanche qui balaie la carte deux fois du bas vers le
+   haut ; Rage, la même en rouge ; soin, un fond rouge uni qui apparaît puis s'efface. Au repos, la bande attend sous la
+   carte et le fond est transparent. */
+.pulse {
+  --pulse: var(--c-blanc);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pulse[data-look='rage'],
+.pulse[data-look='soin'] {
+  --pulse: var(--c-rouge);
+}
+.pulseBand {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(
+    to top,
+    transparent,
+    color-mix(in srgb, var(--pulse) 55%, transparent) 30%,
+    color-mix(in srgb, var(--pulse) 88%, transparent) 50%,
+    color-mix(in srgb, var(--pulse) 55%, transparent) 70%,
+    transparent
+  );
+}
+.pulseFill {
+  position: absolute;
+  inset: 0;
+  background: var(--pulse);
+  opacity: 0;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.overlay > * {
+  pointer-events: auto;
+}
+
+/* États */
+.card[role='button'] {
+  cursor: pointer;
+}
+.card:focus-visible .clip {
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) var(--c-cyan),
+    var(--shadow-lift);
+}
+
+.targetable .clip {
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) color-mix(in srgb, var(--c-texte-clair) 55%, transparent),
+    var(--shadow-card);
+  animation: beckon 1.4s var(--ease-out) infinite;
+}
+.targetable .card:hover {
+  transform: translateY(-2%);
+}
+.targetable .card:hover .clip {
+  box-shadow:
+    0 0 0 max(2px, calc(2px * var(--k))) var(--c-accent),
+    var(--shadow-lift);
+}
+
+.targeted .card {
+  transform: translateY(-3%) scale(1.02);
+}
+.targeted .clip {
+  box-shadow:
+    0 0 0 max(3px, calc(3px * var(--k))) var(--c-accent),
+    var(--shadow-lift);
+}
+
+.hit .shake {
+  animation: shake 360ms var(--ease-out);
+}
+.hit .flash {
+  animation: flash 300ms ease-out;
+}
+
+.dead .card {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.5;
+  transform: translateY(4%) rotate(-2.5deg);
+}
+
+@keyframes beckon {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 max(2px, calc(2px * var(--k))) color-mix(in srgb, var(--c-texte-clair) 30%, transparent),
+      var(--shadow-card);
+  }
+  50% {
+    box-shadow:
+      0 0 0 max(2px, calc(2px * var(--k))) color-mix(in srgb, var(--c-texte-clair) 75%, transparent),
+      var(--shadow-card);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  20% {
+    transform: translate(-4%, 1%) rotate(-2deg);
+  }
+  40% {
+    transform: translate(3%, -1%) rotate(1.5deg);
+  }
+  60% {
+    transform: translate(-2%, 0) rotate(-1deg);
+  }
+  80% {
+    transform: translate(1%, 0) rotate(0.5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen {
+    display: none;
+  }
+  .hit .shake,
+  .targetable .clip {
+    animation: none;
+  }
+  .targeted .card,
+  .targetable .card:hover,
+  .dead .card {
+    transform: none;
+  }
+}
+:global(html[data-motion='reduced']) .sheen {
+  display: none;
+}
+:global(html[data-motion='reduced']) .hit .shake,
+:global(html[data-motion='reduced']) .targetable .clip {
+  animation: none;
+}

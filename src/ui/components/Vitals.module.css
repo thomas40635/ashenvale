@@ -1,0 +1,11 @@
+/* Armure (fine) collée au-dessus des PV, puis les pastilles d'altérations, qui s'ajoutent dessous sans rien déplacer */
+.vitals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-tight);
+  width: 100%;
+}
+
+.statuses {
+  margin-top: var(--sp-1);
+}
